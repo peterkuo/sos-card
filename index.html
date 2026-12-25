@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="apple-mobile-web-app-title" content="SOS Card">
+  <meta name="application-name" content="SOS Card">
+  <meta name="description" content="Emergency &amp; Home Card — 100% offline senior medical ID, 9:19.5 lock screen generator, 300dpi foldable wallet card, and large-print taxi drop-off landmark card.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Emergency &amp; Home Card">
+  <meta property="og:description" content="100% local offline emergency lock screen, foldable wallet card, and extra-large taxi home landmark card.">
+  <title>Emergency &amp; Home Card</title>
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/sos-card/">
+  <meta property="og:image" content="https://peterkuo.github.io/sos-card/icons/app-512.png">
+  <link rel="canonical" href="https://peterkuo.github.io/sos-card/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appName">Emergency &amp; Home Card</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">· Beta by TaiOne</small></span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Card modes">
+      <button id="tabView" type="button" role="tab" aria-selected="true" class="mode-tab active">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h6M7 14h10"/>
+        </svg>
+        <span data-text="tabView">Carry Screen</span>
+      </button>
+      <button id="tabEdit" type="button" role="tab" aria-selected="false" class="mode-tab">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+        <span data-text="tabEdit">Edit Card</span>
+      </button>
+      <button id="tabLock" type="button" role="tab" aria-selected="false" class="mode-tab">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 6h4M9 12h6M9 16h4"/>
+        </svg>
+        <span data-text="tabLock">Lock Screen</span>
+      </button>
+      <button id="tabWallet" type="button" role="tab" aria-selected="false" class="mode-tab">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6v12" stroke-dasharray="2 2"/>
+        </svg>
+        <span data-text="tabWallet">Wallet Print</span>
+      </button>
+    </nav>
+
+    <section id="panelView" class="panel" role="tabpanel" aria-labelledby="tabView">
+      <div class="sub-switch" role="tablist" aria-label="Carry screen type">
+        <button id="subTaxiBtn" type="button" role="tab" aria-selected="true" class="sub-btn active">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.4-6-10.5a6 6 0 1 1 12 0C18 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/>
+          </svg>
+          <span data-text="subTaxi">Taxi Home Card</span>
+        </button>
+        <button id="subMedicalBtn" type="button" role="tab" aria-selected="false" class="sub-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h4M7 13h10M7 16h6"/>
+          </svg>
+          <span data-text="subMedical">Emergency Medical ID</span>
+        </button>
+      </div>
+
+      <div id="sampleNotice" class="sample-banner" role="status">
+        <span data-text="sampleNoticeText">Showing sample details. Open Edit Card to enter your family member's information.</span>
+        <button id="jumpEditBtn" type="button" class="btn-inline" data-text="sampleNoticeBtn">Edit now</button>
+      </div>
+
+      <div id="viewTaxi" class="view-pane">
+        <article class="taxi-card">
+          <p class="taxi-kicker" data-text="taxiBanner">PLEASE TAKE ME TO THIS LANDMARK</p>
+          <p id="taxiAddress" class="taxi-address" dir="auto"></p>
+          <p class="taxi-driver-note" data-text="taxiDriverNote">Upon arrival nearby, you may call the family contact below.</p>
+          <div id="taxiContactRow" class="contact-list"></div>
+        </article>
+        <div class="big-actions">
+          <button id="taxiFullscreenBtn" type="button" class="btn-primary btn-giant">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+            <span data-text="taxiFullscreen">Full-Screen for Driver</span>
+          </button>
+          <button id="wakeLockViewBtn" type="button" class="btn-soft btn-giant wake-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+            <span data-text="wakeOff">Keep Screen On</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="viewMedical" class="view-pane" hidden>
+        <article class="med-card">
+          <div class="med-top">
+            <span class="med-tag" data-text="medHeader">EMERGENCY MEDICAL IDENTIFICATION</span>
+          </div>
+          <div class="med-identity">
+            <div>
+              <span class="field-cap" data-text="lblTitle">Name / Title</span>
+              <div id="medName" class="med-name" dir="auto"></div>
+            </div>
+            <div class="blood-badge">
+              <span class="field-cap" data-text="lblBlood">Blood Type</span>
+              <strong id="medBlood" dir="ltr"></strong>
+            </div>
+          </div>
+
+          <div id="medAllergyBlock" class="med-block med-alert">
+            <span class="field-cap" data-text="lblAllergy">Drug Allergies</span>
+            <p id="medAllergy" class="med-val" dir="auto"></p>
+          </div>
+
+          <div class="med-block">
+            <span class="field-cap" data-text="lblConditions">Chronic Conditions / Medical Alerts</span>
+            <p id="medConditions" class="med-val" dir="auto"></p>
+          </div>
+
+          <div class="med-grid-2">
+            <div class="med-block">
+              <span class="field-cap" data-text="lblHospital">Usual Hospital</span>
+              <p id="medHospital" class="med-val" dir="auto"></p>
+            </div>
+            <div class="med-block">
+              <span class="field-cap" data-text="lblLandmark">Home Address &amp; Drop-Off Landmark</span>
+              <p id="medLandmark" class="med-val" dir="auto"></p>
+            </div>
+          </div>
+
+          <div class="med-block">
+            <span class="field-cap" data-text="lblContacts">Emergency Contacts</span>
+            <div id="medContacts" class="contact-list"></div>
+          </div>
+
+          <div class="med-block">
+            <span class="field-cap" data-text="lblMemo">Doctor Visit Questions</span>
+            <p id="medMemo" class="med-val med-memo" dir="auto"></p>
+          </div>
+
+          <div class="med-qr-row">
+            <canvas id="medicalQrCanvas" width="160" height="160"></canvas>
+            <div class="med-qr-meta">
+              <p data-text="qrCaption">Offline QR summary (plain text, zero cloud upload)</p>
+              <button id="qrZoomBtn" type="button" class="btn-soft" data-text="qrZoom">Enlarge QR</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="big-actions">
+          <button id="wakeLockMedBtn" type="button" class="btn-soft btn-giant wake-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+            <span data-text="wakeOff">Keep Screen On</span>
+          </button>
+          <button id="clearCacheBtn" type="button" class="btn-danger-outline btn-giant" data-text="clearCacheBtn">Clear Local Cache</button>
+        </div>
+
+        <div id="clearConfirmBar" class="confirm-bar" role="alert" hidden>
+          <span data-text="clearConfirmText">Remove all saved card details on this device?</span>
+          <div class="confirm-actions">
+            <button id="confirmClearYes" type="button" class="btn-danger" data-text="clearConfirmYes">Confirm Clear</button>
+            <button id="confirmClearNo" type="button" class="btn-soft" data-text="clearConfirmNo">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelEdit" class="panel" role="tabpanel" aria-labelledby="tabEdit" hidden>
+      <div class="privacy-box" role="note">
+        <strong data-text="privacyNotice">100% stored locally in this browser only — zero upload. Do NOT enter National ID numbers or insurance card numbers.</strong>
+      </div>
+      <div id="idGuardWarn" class="id-warn" role="alert" hidden data-text="idWarnText">
+        Possible ID number detected. Please remove National ID numbers for privacy.
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span data-text="fldName">Name / Preferred Title</span>
+          <input id="fieldName" type="text" maxlength="60" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="fldBlood">Blood Type</span>
+          <select id="fieldBlood">
+            <option value="" data-text="bloodUnset">Unsure / Not set</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+          </select>
+        </label>
+        <label class="field field-full">
+          <span data-text="fldAllergy">Drug Allergies</span>
+          <textarea id="fieldAllergy" rows="2" maxlength="160"></textarea>
+        </label>
+        <label class="field field-full">
+          <span data-text="fldConditions">Chronic Conditions &amp; Critical Orders</span>
+          <textarea id="fieldConditions" rows="2" maxlength="200"></textarea>
+        </label>
+        <label class="field field-full">
+          <span data-text="fldHospital">Usual Hospital</span>
+          <input id="fieldHospital" type="text" maxlength="100" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="fldContact1Name">Emergency Contact 1 (Relation)</span>
+          <input id="fieldContact1Name" type="text" maxlength="50" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="fldContact1Phone">Contact 1 Phone</span>
+          <input id="fieldContact1Phone" type="tel" dir="ltr" maxlength="32" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="fldContact2Name">Emergency Contact 2 (Optional)</span>
+          <input id="fieldContact2Name" type="text" maxlength="50" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-text="fldContact2Phone">Contact 2 Phone</span>
+          <input id="fieldContact2Phone" type="tel" dir="ltr" maxlength="32" autocomplete="off">
+        </label>
+        <label class="field field-full">
+          <span data-text="fldAddress">Home Address &amp; Clear Drop-Off Landmark</span>
+          <textarea id="fieldAddress" rows="2" maxlength="180"></textarea>
+        </label>
+        <label class="field field-full">
+          <span data-text="fldMemo">Short Doctor Visit Questions</span>
+          <textarea id="fieldMemo" rows="3" maxlength="260"></textarea>
+        </label>
+      </div>
+
+      <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
+      <div class="big-actions">
+        <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
+        <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="fillSample">Load Sample</button>
+        <button id="resetFormBtn" type="button" class="btn-danger-outline btn-giant" data-text="resetForm">Clear Fields</button>
+      </div>
+    </section>
+
+    <section id="panelLock" class="panel" role="tabpanel" aria-labelledby="tabLock" hidden>
+      <div class="tool-bar">
+        <div class="segmented" role="group" aria-label="Lock screen tone">
+          <button id="lockThemeLight" type="button" class="seg-btn active" data-text="lockThemeLight">Warm Paper</button>
+          <button id="lockThemeDark" type="button" class="seg-btn" data-text="lockThemeDark">Dark Slate</button>
+        </div>
+        <label class="check-pill">
+          <input id="lockOverlayToggle" type="checkbox" checked>
+          <span data-text="lockClockToggle">Show lock screen clock overlay</span>
+        </label>
+      </div>
+
+      <p class="hint-line" data-text="lockHint">Top 28% stays clear for the system clock so paramedics can read medical details without unlocking.</p>
+
+      <div class="lock-stage">
+        <div class="phone-frame">
+          <canvas id="lockCanvas" width="1170" height="2535"></canvas>
+          <div id="lockClockOverlay" class="lock-clock-overlay" aria-hidden="true">
+            <div class="sim-notch"></div>
+            <div class="sim-date">12/25 Fri</div>
+            <div class="sim-time" dir="ltr">09:41</div>
+            <div class="sim-bottom">
+              <span class="sim-btn-dot"></span>
+              <span class="sim-home-bar"></span>
+              <span class="sim-btn-dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="big-actions">
+        <button id="downloadLockBtn" type="button" class="btn-primary btn-giant" data-text="lockDownload">Download Lock Screen PNG (9:19.5)</button>
+      </div>
+    </section>
+
+    <section id="panelWallet" class="panel" role="tabpanel" aria-labelledby="tabWallet" hidden>
+      <p class="hint-line" data-text="walletHint">Fold along the center dashed line to make a standard 85.6 × 54 mm wallet ID card.</p>
+
+      <div class="big-actions">
+        <button id="downloadWalletBtn" type="button" class="btn-primary btn-giant" data-text="walletDownload">Download 300dpi Print PNG</button>
+        <button id="printWalletBtn" type="button" class="btn-soft btn-giant" data-text="walletPrint">Print Double-Sided Card</button>
+      </div>
+
+      <div class="wallet-preview-wrap">
+        <canvas id="walletCanvas" width="2140" height="760"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dedicated print sheet for @media print -->
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <!-- Full-screen driver landmark overlay -->
+  <section id="driverOverlay" class="driver-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="driverAddress">
+    <div id="driverStage" class="driver-stage">
+      <div class="driver-card">
+        <p class="driver-kicker" data-text="taxiBanner">PLEASE TAKE ME TO THIS LANDMARK</p>
+        <p id="driverAddress" class="driver-address" dir="auto"></p>
+        <div id="driverContacts" class="driver-contacts"></div>
+      </div>
+      <div class="driver-controls">
+        <button id="driverRotateBtn" type="button" class="btn-soft btn-giant" data-text="driverRotate">Rotate 90°</button>
+        <button id="driverExitBtn" type="button" class="btn-primary btn-giant" data-text="driverExit">Exit Full Screen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enlarged QR modal -->
+  <dialog id="qrDialog" aria-labelledby="qrDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="qrDialogTitle" data-text="qrTitle">Offline Emergency QR</h2>
+      <button id="qrDialogClose" aria-label="Close">×</button>
+    </form>
+    <div class="qr-modal-body">
+      <canvas id="qrDialogCanvas" width="320" height="320"></canvas>
+      <pre id="qrDialogText" dir="auto"></pre>
+    </div>
+  </dialog>
+
+  <!-- Standard Help / Install / Version History modal -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="share-box">
+      <button id="shareBtn" type="button" class="btn-primary" data-text="share">Share app link</button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sos-card.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
