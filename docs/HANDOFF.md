@@ -69,3 +69,9 @@ node tools/stability-smoke.mjs sos-card
 - `node tools/stability-smoke.mjs sos-card`：PASS，5/5 gates（clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
 - Headless Edge E2E 實測：`zh-TW` 編輯儲存、`localStorage` 重整保留、計程車全螢幕旋轉、急診醫療卡＋離線 QR、9:19.5 鎖屏圖卡與 300dpi 皮夾列印圖卡繪製、兩段式快取清除、`de` 與 `ar` RTL 390px 手機版零溢位、`file://` 開啟 `offline.html` 均無任何 console/page error。
 - 實機待測：iOS Safari / Android Chrome 加入主畫面後之實體螢幕恆亮（Wake Lock）、實體列印對摺裁切與電話直撥測試。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/sos-card](https://github.com/peterkuo/sos-card)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/sos-card/](https://peterkuo.github.io/sos-card/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `bc29675076838ae84c67f681a01de157b88617b4`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
