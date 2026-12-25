@@ -42,14 +42,25 @@ node tools/stability-smoke.mjs sos-card
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- **儲存庫**：`https://github.com/peterkuo/sos-card`（`main` 分支）
+- **預計儲存庫**：`https://github.com/peterkuo/sos-card`（`main` 分支）
 - **Pages 來源**：`main` 分支根目錄
-- **正式網址**：`https://peterkuo.github.io/sos-card/`
+- **預計正式網址**：`https://peterkuo.github.io/sos-card/`
+- **目前狀態（2026-12-25）**：本機已完成獨立 Git 初始化與乾淨提交（`main`），但因共用工作區全域 `gh-throttle`（`createRepository`）處於 GitHub secondary rate limit 冷卻期至 `2026-12-25T08:25:36.172Z`（台北時間 `16:25:36`），本次依規範保留本機乾淨提交、未強行建倉。
+- **冷卻解除後續接指令**：
+  ```sh
+  cd C:\projects\webApp\webapp-kit
+  node tools/gh-throttle.mjs acquire --wait 600 --owner "conv-sos-card"
+  cd C:\projects\webApp\sos-card
+  gh repo create peterkuo/sos-card --public --description "100% offline senior emergency medical ID, 9:19.5 lock screen PNG, foldable wallet card & taxi home landmark card" --homepage "https://peterkuo.github.io/sos-card/" --source . --remote origin --push
+  gh api -X POST repos/peterkuo/sos-card/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"
+  node C:\projects\webApp\webapp-kit\tools\directory-queue.mjs enqueue sos-card --version v001 --sha $(git rev-parse HEAD) --url https://peterkuo.github.io/sos-card/
+  ```
 
 ## 統計、搜尋驗證及索引狀態
 
 - GoatCounter 僅於正式站 `https://peterkuo.github.io/sos-card/` 線上頂層載入時送出固定路徑 `/sos-card/`，不含任何卡片內容或網址參數。
-- Local 清單（`catalog.mjs`）與公開目錄投遞箱（`directory-queue.mjs`）狀態待發布步驟後補登錄於下。
+- **Local 清單（`catalog.local`）**：已執行 `node tools/catalog.mjs --add sos-card` 登記完成（4417 服務未啟動故未執行線上刷新）。
+- **公開目錄投遞箱（`directory-queue.mjs`）**：待建倉並確認 `https://peterkuo.github.io/sos-card/` 回傳 200 後再執行 `enqueue`。
 
 ## 已測項目與結果、實機待測項目
 
