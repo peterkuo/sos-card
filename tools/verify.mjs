@@ -363,21 +363,48 @@ test('sos-card profile sanitizer, ID guard, QR payload, and pure-JS QR matrix', 
 
   assert.equal(hasIdPattern({ name: 'Mr. Chen', address: '128 Sec 1 Wenhua Rd' }), false);
   assert.equal(hasIdPattern({ memo: 'A123456789' }), true);
+  assert.equal(hasIdPattern({ address: '身分證A123456789板橋' }), true);
+  assert.equal(hasIdPattern({ name: '居留證A812345678' }), true);
   assert.equal(cleanDialNumber('0912-345-678 ext'), '0912345678');
 
-  const qrText = buildQrPayload(valid, messages['zh-TW']);
+  const qrText = buildQrPayload({ ...valid, memo: 'SECRET_MEMO_SHOULD_NOT_ENTER_QR' }, messages['zh-TW']);
   assert.match(qrText, /SOS CARD/);
   assert.match(qrText, /Mr\. Chen/);
+  assert.doesNotMatch(qrText, /SECRET_MEMO_SHOULD_NOT_ENTER_QR/);
   const matrix = QrEncode(qrText, { ecc: 'medium', border: 2 });
   assert.ok(Array.isArray(matrix) && matrix.length >= 21);
+
+  // Stress test with dense CJK text: QR must stay compact and scannable
+  const denseCjk = buildQrPayload({
+    name: '陳王大明先生（板橋區長輩急診隨身備援測試）',
+    blood: 'AB+',
+    allergy: '盤尼西林類抗生素、阿斯匹靈、非類固醇消炎止痛藥、顯影劑過敏',
+    conditions: '高血壓、第二型糖尿病、心房顫動每日服用抗凝血劑、裝有心律調節器',
+    hospital: '亞東紀念醫院心臟內科與神經內科定期追蹤',
+    contact1Name: '長女陳小姐',
+    contact1Phone: '0912-345-678',
+    contact2Name: '次子陳先生',
+    contact2Phone: '0922-888-555',
+    address: '新北市板橋區文化路一段一百二十八號全聯福利中心隔壁巷口紅色招牌',
+    memo: '這段看診備忘不應該進入急診QR碼'
+  }, messages['zh-TW']);
+  assert.ok(Buffer.byteLength(denseCjk, 'utf8') <= 264, 'QR payload too dense: ' + Buffer.byteLength(denseCjk, 'utf8'));
+  const denseMat = QrEncode(denseCjk, { ecc: 'medium', border: 2 });
+  assert.ok(denseMat.length <= 77, 'QR matrix too dense for 17mm print: ' + denseMat.length);
 });
 
-test('sos-card lockscreen 9:19.5 canvas, wallet 300dpi canvas, and print media layout exist', () => {
+test('sos-card lockscreen 9:19.5 canvas, wallet 300dpi canvas, driver rotation, and R098/R099 guards', () => {
   const html = read('index.html');
   const css = read('style.css');
   assert.match(html, /id="lockCanvas"\s+width="1170"\s+height="2535"/);
   assert.match(html, /id="walletCanvas"\s+width="2140"\s+height="760"/);
+  assert.match(html, /id="toast"[^>]*popover="manual"/);
+  assert.doesNotMatch(html, /id="clearCacheBtn"/);
+  assert.match(html, /id="editConfirmBar"/);
+  assert.match(html, /id="editUndoBar"/);
+  assert.match(html, /id="shareLockBtn"/);
   assert.match(css, /aspect-ratio:\s*9\s*\/\s*19\.5/);
   assert.match(css, /@media print/);
   assert.match(css, /width:\s*171\.2mm/);
+  assert.match(css, /\.driver-stage\.rotated\s*\{[^}]*flex-shrink:\s*0/);
 });

@@ -190,7 +190,7 @@ const messages = {
     "clearConfirmYes": "確定清除",
     "clearConfirmNo": "取消",
     "cacheCleared": "已清除本機卡片資料。",
-    "privacyNotice": "100% 僅存於本機瀏覽器、絕不連網上传。請勿填寫身分證字號、健保卡號或完整門牌樓層。",
+    "privacyNotice": "100% 僅存於本機瀏覽器、絕不連網上載。請勿填寫身分證字號、健保卡號或完整門牌樓層。",
     "idWarnText": "偵測到疑似身分證字號格式，為保護隱私請勿填寫身分證字號。",
     "fldName": "稱謂",
     "phName": "例：陳伯伯（本人）",
@@ -2186,6 +2186,193 @@ const restTranslations = {
 
 for (const [k, v] of Object.entries(restTranslations)) {
   messages[k] = v;
+}
+
+const extraTranslations = {
+  "en": {
+    "shareLockBtn": "Share Lock Screen to Family",
+    "shareLockFallback": "Direct image sharing unavailable here — PNG downloaded instead.",
+    "resetConfirmText": "Clear all fields on this device? You can undo within 5 seconds.",
+    "resetConfirmYes": "Confirm Clear",
+    "sampleConfirmText": "Replace your current details with sample data?",
+    "sampleConfirmYes": "Load Sample",
+    "undoBtn": "Undo",
+    "undoRestored": "Previous card details restored."
+  },
+  "zh-TW": {
+    "shareLockBtn": "傳送鎖屏圖給家人",
+    "shareLockFallback": "此瀏覽器不支援直接傳圖，已為您下載 PNG 圖片。",
+    "resetConfirmText": "確定要清空所有欄位嗎？清除後 5 秒內可復原。",
+    "resetConfirmYes": "確定清空",
+    "sampleConfirmText": "確定要以範例資料覆蓋目前內容嗎？",
+    "sampleConfirmYes": "確定填入範例",
+    "undoBtn": "復原",
+    "undoRestored": "已復原先前的卡片資料。"
+  },
+  "zh-CN": {
+    "shareLockBtn": "发送锁屏图给家人",
+    "shareLockFallback": "此浏览器不支持直接传图，已为您下载 PNG 图片。",
+    "resetConfirmText": "确定要清空所有字段吗？清除后 5 秒内可撤销。",
+    "resetConfirmYes": "确定清空",
+    "sampleConfirmText": "确定要用示例数据覆盖当前内容吗？",
+    "sampleConfirmYes": "确定填入示例",
+    "undoBtn": "撤销",
+    "undoRestored": "已恢复之前的卡片数据。"
+  },
+  "ja": {
+    "shareLockBtn": "ロック画面画像を家族へ共有",
+    "shareLockFallback": "画像の直接共有に非対応のため、PNGを保存しました。",
+    "resetConfirmText": "すべての項目を消去しますか？5秒以内なら元に戻せます。",
+    "resetConfirmYes": "消去する",
+    "sampleConfirmText": "現在の内容をサンプルデータで上書きしますか？",
+    "sampleConfirmYes": "サンプルを読み込む",
+    "undoBtn": "元に戻す",
+    "undoRestored": "元のカード情報を復元しました。"
+  },
+  "ko": {
+    "shareLockBtn": "잠금 화면 이미지 가족에게 공유",
+    "shareLockFallback": "이미지 직접 공유를 지원하지 않아 PNG를 다운로드했습니다.",
+    "resetConfirmText": "모든 항목을 비우시겠습니까? 5초 안에 되돌릴 수 있습니다.",
+    "resetConfirmYes": "지우기 확인",
+    "sampleConfirmText": "현재 내용을 예시 데이터로 덮어쓰시겠습니까?",
+    "sampleConfirmYes": "예시 불러오기",
+    "undoBtn": "실행 취소",
+    "undoRestored": "이전 카드 정보를 복원했습니다."
+  },
+  "es": {
+    "shareLockBtn": "Enviar imagen a la familia",
+    "shareLockFallback": "Compartir imágenes no está disponible aquí; se descargó el PNG.",
+    "resetConfirmText": "¿Borrar todos los campos? Puedes deshacer en 5 segundos.",
+    "resetConfirmYes": "Confirmar borrado",
+    "sampleConfirmText": "¿Reemplazar tus datos actuales con el ejemplo?",
+    "sampleConfirmYes": "Cargar ejemplo",
+    "undoBtn": "Deshacer",
+    "undoRestored": "Datos anteriores restaurados."
+  },
+  "pt": {
+    "shareLockBtn": "Enviar imagem para a família",
+    "shareLockFallback": "Compartilhamento direto indisponível — PNG baixado.",
+    "resetConfirmText": "Limpar todos os campos? Você pode desfazer em 5 segundos.",
+    "resetConfirmYes": "Confirmar limpeza",
+    "sampleConfirmText": "Substituir seus dados atuais pelo exemplo?",
+    "sampleConfirmYes": "Carregar exemplo",
+    "undoBtn": "Desfazer",
+    "undoRestored": "Dados anteriores restaurados."
+  },
+  "fr": {
+    "shareLockBtn": "Envoyer l’image à la famille",
+    "shareLockFallback": "Partage d’image indisponible ici — PNG téléchargé.",
+    "resetConfirmText": "Effacer tous les champs ? Annulation possible pendant 5 s.",
+    "resetConfirmYes": "Confirmer",
+    "sampleConfirmText": "Remplacer vos données actuelles par l’exemple ?",
+    "sampleConfirmYes": "Charger l’exemple",
+    "undoBtn": "Annuler",
+    "undoRestored": "Données précédentes restaurées."
+  },
+  "de": {
+    "shareLockBtn": "Bild an Familie teilen",
+    "shareLockFallback": "Direktes Teilen nicht verfügbar — PNG wurde heruntergeladen.",
+    "resetConfirmText": "Alle Felder leeren? Innerhalb von 5 Sek. rückgängig machbar.",
+    "resetConfirmYes": "Leeren bestätigen",
+    "sampleConfirmText": "Aktuelle Angaben mit Beispieldaten überschreiben?",
+    "sampleConfirmYes": "Beispiel laden",
+    "undoBtn": "Rückgängig",
+    "undoRestored": "Vorherige Kartendaten wiederhergestellt."
+  },
+  "it": {
+    "shareLockBtn": "Condividi immagine con la famiglia",
+    "shareLockFallback": "Condivisione diretta non disponibile — PNG scaricato.",
+    "resetConfirmText": "Cancellare tutti i campi? Puoi annullare entro 5 secondi.",
+    "resetConfirmYes": "Conferma",
+    "sampleConfirmText": "Sostituire i dati attuali con l’esempio?",
+    "sampleConfirmYes": "Carica esempio",
+    "undoBtn": "Annulla",
+    "undoRestored": "Dati precedenti ripristinati."
+  },
+  "ru": {
+    "shareLockBtn": "Отправить изображение семье",
+    "shareLockFallback": "Прямая отправка недоступна — файл PNG загружен.",
+    "resetConfirmText": "Очистить все поля? Отмена доступна в течение 5 секунд.",
+    "resetConfirmYes": "Очистить",
+    "sampleConfirmText": "Заменить текущие данные примером?",
+    "sampleConfirmYes": "Загрузить пример",
+    "undoBtn": "Отменить",
+    "undoRestored": "Предыдущие данные восстановлены."
+  },
+  "tr": {
+    "shareLockBtn": "Görseli aileyle paylaş",
+    "shareLockFallback": "Doğrudan paylaşım desteklenmiyor — PNG indirildi.",
+    "resetConfirmText": "Tüm alanlar temizlensin mi? 5 saniye içinde geri alabilirsiniz.",
+    "resetConfirmYes": "Temizle",
+    "sampleConfirmText": "Mevcut bilgiler örnek verilerle değiştirilsin mi?",
+    "sampleConfirmYes": "Örnek yükle",
+    "undoBtn": "Geri al",
+    "undoRestored": "Önceki kart bilgileri geri yüklendi."
+  },
+  "ar": {
+    "shareLockBtn": "مشاركة صورة الشاشة مع العائلة",
+    "shareLockFallback": "المشاركة المباشرة غير مدعومة هنا — تم تنزيل PNG بدلاً من ذلك.",
+    "resetConfirmText": "مسح جميع الحقول؟ يمكنك التراجع خلال 5 ثوانٍ.",
+    "resetConfirmYes": "تأكيد المسح",
+    "sampleConfirmText": "استبدال بياناتك الحالية ببيانات تجريبية؟",
+    "sampleConfirmYes": "تحميل مثال",
+    "undoBtn": "تراجع",
+    "undoRestored": "تمت استعادة بيانات البطاقة السابقة."
+  },
+  "hi": {
+    "shareLockBtn": "परिवार को लॉक स्क्रीन छवि भेजें",
+    "shareLockFallback": "सीधा छवि साझाकरण उपलब्ध नहीं — PNG डाउनलोड किया गया।",
+    "resetConfirmText": "सभी फ़ील्ड साफ़ करें? आप 5 सेकंड में पूर्ववत कर सकते हैं।",
+    "resetConfirmYes": "साफ़ करें",
+    "sampleConfirmText": "क्या वर्तमान जानकारी को नमूना डेटा से बदलें?",
+    "sampleConfirmYes": "नमूना लोड करें",
+    "undoBtn": "पूर्ववत करें",
+    "undoRestored": "पिछला कार्ड डेटा बहाल हो गया।"
+  },
+  "bn": {
+    "shareLockBtn": "পরিবারকে লক স্ক্রিন ছবি পাঠান",
+    "shareLockFallback": "সরাসরি ছবি শেয়ার সম্ভব নয় — PNG ডাউনলোড হয়েছে।",
+    "resetConfirmText": "সব ঘর মুছে ফেলবেন? ৫ সেকেন্ডের মধ্যে পূর্বাবস্থায় ফেরা যাবে।",
+    "resetConfirmYes": "মুছে ফেলুন",
+    "sampleConfirmText": "বর্তমান তথ্য নমুনা ডেটা দিয়ে প্রতিস্থাপন করবেন?",
+    "sampleConfirmYes": "নমুনা লোড করুন",
+    "undoBtn": "পূর্বাবস্থায় ফিরুন",
+    "undoRestored": "আগের কার্ডের তথ্য পুনরুদ্ধার হয়েছে।"
+  },
+  "id": {
+    "shareLockBtn": "Bagikan Gambar ke Keluarga",
+    "shareLockFallback": "Berbagi gambar langsung tidak didukung — PNG diunduh.",
+    "resetConfirmText": "Kosongkan semua kolom? Bisa dibatalkan dalam 5 detik.",
+    "resetConfirmYes": "Konfirmasi Hapus",
+    "sampleConfirmText": "Ganti data saat ini dengan data contoh?",
+    "sampleConfirmYes": "Muat Contoh",
+    "undoBtn": "Urungkan",
+    "undoRestored": "Data kartu sebelumnya dipulihkan."
+  },
+  "vi": {
+    "shareLockBtn": "Gửi ảnh màn hình khóa cho gia đình",
+    "shareLockFallback": "Trình duyệt không hỗ trợ chia sẻ ảnh trực tiếp — đã tải PNG.",
+    "resetConfirmText": "Xóa toàn bộ thông tin? Có thể hoàn tác trong 5 giây.",
+    "resetConfirmYes": "Xác nhận xóa",
+    "sampleConfirmText": "Thay thông tin hiện tại bằng dữ liệu mẫu?",
+    "sampleConfirmYes": "Tải mẫu",
+    "undoBtn": "Hoàn tác",
+    "undoRestored": "Đã khôi phục thông tin thẻ trước đó."
+  },
+  "th": {
+    "shareLockBtn": "ส่งภาพหน้าจอล็อกให้ครอบครัว",
+    "shareLockFallback": "เบราว์เซอร์นี้ไม่รองรับการแชร์ภาพโดยตรง — ดาวน์โหลด PNG แทนแล้ว",
+    "resetConfirmText": "ล้างข้อมูลทุกช่องใช่ไหม? ยกเลิกได้ภายใน 5 วินาที",
+    "resetConfirmYes": "ยืนยันการล้าง",
+    "sampleConfirmText": "แทนที่ข้อมูลปัจจุบันด้วยข้อมูลตัวอย่างใช่ไหม?",
+    "sampleConfirmYes": "โหลดตัวอย่าง",
+    "undoBtn": "เลิกทำ",
+    "undoRestored": "กู้คืนข้อมูลบัตรก่อนหน้าแล้ว"
+  }
+};
+
+for (const [k, extra] of Object.entries(extraTranslations)) {
+  if (messages[k]) Object.assign(messages[k], extra);
 }
 
 function matchLanguage(tag) {

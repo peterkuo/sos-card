@@ -28,34 +28,77 @@ function sanitizeProfile(raw) {
   return hasAny ? clean : null;
 }
 
+const ID_PATTERN = /(?<![A-Za-z0-9])[A-Za-z][1289]\d{8}(?![0-9])/;
+const ID_CHECK_FIELDS = ['name', 'allergy', 'conditions', 'hospital', 'contact1Name', 'contact2Name', 'address', 'memo'];
+
+function findIdPatternFields(profile) {
+  if (!profile || typeof profile !== 'object') return [];
+  return ID_CHECK_FIELDS.filter(key => ID_PATTERN.test(String(profile[key] || '')));
+}
+
 function hasIdPattern(profile) {
-  const fields = [profile.name, profile.allergy, profile.conditions, profile.hospital, profile.address, profile.memo];
-  return fields.some(text => /\b[A-Za-z][12]\d{8}\b/.test(text || ''));
+  return findIdPatternFields(profile).length > 0;
+}
+
+function utf8ByteLength(str) {
+  let bytes = 0;
+  for (const ch of String(str || '')) {
+    const cp = ch.codePointAt(0);
+    bytes += cp <= 0x7f ? 1 : cp <= 0x7ff ? 2 : cp <= 0xffff ? 3 : 4;
+  }
+  return bytes;
+}
+
+function trimByChars(str, maxChars) {
+  const s = String(str || '').trim();
+  if (!s) return '';
+  const chars = [...s];
+  return chars.length > maxChars ? chars.slice(0, Math.max(1, maxChars - 1)).join('') + '…' : s;
 }
 
 function buildQrPayload(profile, t) {
-  const lines = [
-    'SOS CARD',
-    `${t.lblTitle}: ${profile.name || '-'}`,
-    `${t.lblBlood}: ${profile.blood || t.noneRecorded}`,
-    `${t.lblAllergy}: ${profile.allergy || t.noneRecorded}`,
-    `${t.lblConditions}: ${profile.conditions || t.noneRecorded}`,
-    `${t.lblHospital}: ${profile.hospital || t.noneRecorded}`
-  ];
-  if (profile.contact1Phone || profile.contact1Name) {
-    lines.push(`${t.lblContacts} 1: ${[profile.contact1Name, profile.contact1Phone].filter(Boolean).join(' ')}`);
+  // Keep QR compact (<= ~260 UTF-8 bytes) so 132px screen & 17mm print scan reliably; omit non-emergency memo.
+  const lines = ['SOS CARD'];
+  if (profile.name) lines.push(`N: ${trimByChars(profile.name, 24)}`);
+  if (profile.blood) lines.push(`B: ${trimByChars(profile.blood, 8)}`);
+  if (profile.allergy) lines.push(`A: ${trimByChars(profile.allergy, 36)}`);
+  if (profile.conditions) lines.push(`C: ${trimByChars(profile.conditions, 42)}`);
+  if (profile.hospital) lines.push(`H: ${trimByChars(profile.hospital, 28)}`);
+  const c1 = [trimByChars(profile.contact1Name, 14), trimByChars(profile.contact1Phone, 18)].filter(Boolean).join(' ');
+  const c2 = [trimByChars(profile.contact2Name, 14), trimByChars(profile.contact2Phone, 18)].filter(Boolean).join(' ');
+  if (c1) lines.push(`ICE1: ${c1}`);
+  if (c2) lines.push(`ICE2: ${c2}`);
+  if (profile.address) lines.push(`LOC: ${trimByChars(profile.address, 42)}`);
+  if (lines.length === 1) lines.push(t?.noneRecorded || '-');
+
+  const maxBytes = 260;
+  let full = lines.join('\n');
+  if (utf8ByteLength(full) <= maxBytes) return full;
+  let out = '';
+  for (const ch of full) {
+    if (utf8ByteLength(out + ch + '…') > maxBytes) return out + '…';
+    out += ch;
   }
-  if (profile.contact2Phone || profile.contact2Name) {
-    lines.push(`${t.lblContacts} 2: ${[profile.contact2Name, profile.contact2Phone].filter(Boolean).join(' ')}`);
-  }
-  lines.push(`${t.lblLandmark}: ${profile.address || t.noneRecorded}`);
-  if (profile.memo) lines.push(`${t.lblMemo}: ${profile.memo}`);
-  const full = lines.join('\n');
-  return full.length > 520 ? full.slice(0, 517) + '...' : full;
+  return out;
 }
 
 function cleanDialNumber(phone) {
   return String(phone || '').replace(/[^0-9+*#]/g, '');
+}
+
+function truncateCanvasText(ctx, text, maxWidth) {
+  const str = String(text || '').trim();
+  if (!str) return '';
+  if (ctx.measureText(str).width <= maxWidth) return str;
+  const ellipsis = '…';
+  let out = '';
+  for (const ch of str) {
+    if (ctx.measureText(out + ch + ellipsis).width > maxWidth) {
+      return (out || ch) + ellipsis;
+    }
+    out += ch;
+  }
+  return str;
 }
 
 function wrapCanvasLines(ctx, text, maxWidth) {
@@ -64,23 +107,42 @@ function wrapCanvasLines(ctx, text, maxWidth) {
   for (const para of paragraphs) {
     const trimmed = para.trim();
     if (!trimmed) continue;
+    // Tokenize keeping ASCII word runs intact so English medication names are not split mid-word.
+    const tokens = trimmed.match(/[A-Za-z0-9][A-Za-z0-9'’._+-]*|\s+|./gu) || [];
     let line = '';
-    for (const ch of trimmed) {
-      const candidate = line + ch;
-      if (line && ctx.measureText(candidate).width > maxWidth) {
-        lines.push(line.trimEnd());
-        line = ch === ' ' ? '' : ch;
-      } else {
+    for (const tok of tokens) {
+      if (/^\s+$/.test(tok)) {
+        if (line && ctx.measureText(line + ' ').width <= maxWidth) line += ' ';
+        continue;
+      }
+      const candidate = line + tok;
+      if (!line || ctx.measureText(candidate).width <= maxWidth) {
         line = candidate;
+      } else if (ctx.measureText(tok).width <= maxWidth) {
+        lines.push(line.trimEnd());
+        line = tok;
+      } else {
+        // Single token wider than maxWidth: break by character.
+        for (const ch of tok) {
+          if (line && ctx.measureText(line + ch).width > maxWidth) {
+            lines.push(line.trimEnd());
+            line = ch;
+          } else {
+            line += ch;
+          }
+        }
       }
     }
-    if (line) lines.push(line);
+    if (line.trim()) lines.push(line.trimEnd());
   }
   return lines;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { PROFILE_SCHEMA, EMPTY_PROFILE, sanitizeProfile, hasIdPattern, buildQrPayload, cleanDialNumber, wrapCanvasLines };
+  module.exports = {
+    PROFILE_SCHEMA, EMPTY_PROFILE, sanitizeProfile, hasIdPattern, findIdPatternFields,
+    buildQrPayload, cleanDialNumber, truncateCanvasText, wrapCanvasLines
+  };
 }
 
 if (typeof document !== 'undefined') {
@@ -102,9 +164,13 @@ if (typeof document !== 'undefined') {
   let wakeLock = null;
   let wakeActive = false;
   let wakeRequesting = false;
+  let wakeBeforeDriver = false;
   let driverRotated = false;
   let isSample = true;
   let toastTimer = null;
+  let undoTimer = null;
+  let pendingEditAction = null;
+  let lastClearedSnapshot = null;
   let profile = { ...EMPTY_PROFILE };
 
   el('version').textContent = RELEASE;
@@ -140,7 +206,13 @@ if (typeof document !== 'undefined') {
     try { raw = localStorage.getItem(profileKey); } catch {}
     if (raw) {
       try {
-        const parsed = sanitizeProfile(JSON.parse(raw));
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && obj.schemaVersion === PROFILE_SCHEMA && obj.cleared === true) {
+          profile = { ...EMPTY_PROFILE };
+          isSample = false;
+          return;
+        }
+        const parsed = sanitizeProfile(obj);
         if (parsed) {
           profile = parsed;
           isSample = false;
@@ -152,14 +224,17 @@ if (typeof document !== 'undefined') {
     isSample = true;
   }
 
-  function persistProfile(next, sampleFlag) {
+  function persistProfile(next, sampleFlag, options = {}) {
     profile = { ...EMPTY_PROFILE, ...next };
     isSample = sampleFlag;
     if (sampleFlag) {
       try { localStorage.removeItem(profileKey); } catch {}
     } else {
+      const hasAny = Object.values(profile).some(Boolean);
+      const payload = { schemaVersion: PROFILE_SCHEMA, ...profile };
+      if (!hasAny || options.cleared) payload.cleared = true;
       try {
-        localStorage.setItem(profileKey, JSON.stringify({ schemaVersion: PROFILE_SCHEMA, ...profile }));
+        localStorage.setItem(profileKey, JSON.stringify(payload));
       } catch {}
     }
   }
@@ -168,7 +243,11 @@ if (typeof document !== 'undefined') {
     clearTimeout(toastTimer);
     toastEl.textContent = text;
     toastEl.hidden = false;
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2000);
+    try { toastEl.showPopover?.(); } catch {}
+    toastTimer = setTimeout(() => {
+      try { toastEl.hidePopover?.(); } catch {}
+      toastEl.hidden = true;
+    }, 2200);
   }
 
   function dialPhone(phone) {
@@ -261,16 +340,16 @@ if (typeof document !== 'undefined') {
     ctx.fill();
     ctx.stroke();
 
+    // Blood badge on right
+    const badgeW = 210, badgeH = 126;
+    const bx = marginX + cardW - badgeW - 28, by = y + 30;
     ctx.fillStyle = soft;
     ctx.font = '600 28px system-ui, "Noto Sans TC", sans-serif';
     ctx.fillText(t.lblTitle, marginX + 32, y + 46);
     ctx.fillStyle = ink;
     ctx.font = '800 54px system-ui, "Noto Sans TC", sans-serif';
-    ctx.fillText((profile.name || t.noneRecorded).slice(0, 22), marginX + 32, y + 116);
+    ctx.fillText(truncateCanvasText(ctx, profile.name || t.noneRecorded, cardW - badgeW - 84), marginX + 32, y + 116);
 
-    // Blood badge on right
-    const badgeW = 210, badgeH = 126;
-    const bx = marginX + cardW - badgeW - 28, by = y + 30;
     ctx.fillStyle = bg;
     ctx.strokeStyle = ink;
     ctx.lineWidth = 4;
@@ -402,14 +481,25 @@ if (typeof document !== 'undefined') {
     ctx.fillText(t.walletFront, fx + 18, fy + 11);
     fy += 68;
 
+    // Front face identity row with reserved blood badge box so long names never overlap
+    const bloodBoxW = 196;
+    const bloodBoxH = 52;
+    const bloodBoxX = fx + fw - bloodBoxW;
+    ctx.fillStyle = '#f5f3ec';
+    ctx.strokeStyle = '#1e2923';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(bloodBoxX, fy - 4, bloodBoxW, bloodBoxH);
+    ctx.strokeRect(bloodBoxX, fy - 4, bloodBoxW, bloodBoxH);
+    ctx.fillStyle = '#1e2923';
+    ctx.font = '800 30px system-ui, "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(truncateCanvasText(ctx, `${t.lblBlood}: ${profile.blood || '-'}`, bloodBoxW - 14), bloodBoxX + bloodBoxW / 2, fy + 6);
+    ctx.textAlign = 'left';
+
     ctx.fillStyle = '#1e2923';
     ctx.font = '800 38px system-ui, "Noto Sans TC", sans-serif';
-    ctx.fillText((profile.name || t.noneRecorded).slice(0, 18), fx, fy);
-    ctx.font = '800 34px system-ui, "Noto Sans TC", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${t.lblBlood}: ${profile.blood || '-'}`, fx + fw, fy + 2);
-    ctx.textAlign = 'left';
-    fy += 58;
+    ctx.fillText(truncateCanvasText(ctx, profile.name || t.noneRecorded, fw - bloodBoxW - 20), fx, fy);
+    fy += 62;
 
     // Allergy strip
     ctx.fillStyle = profile.allergy ? '#fdf2f2' : '#f5f3ec';
@@ -441,9 +531,9 @@ if (typeof document !== 'undefined') {
     fy += 28;
     ctx.fillStyle = '#1e2923';
     ctx.font = '600 25px system-ui, "Noto Sans TC", sans-serif';
-    ctx.fillText((profile.hospital || t.noneRecorded).slice(0, 38), fx, fy);
+    ctx.fillText(truncateCanvasText(ctx, profile.hospital || t.noneRecorded, fw), fx, fy);
 
-    // Back face (right)
+    // Back face (right) — focused on emergency contacts, home landmark, and scannable QR
     const bx = midX + 36, bw = faceW - 72;
     let by = padY + 30;
     ctx.fillStyle = '#244b3c';
@@ -453,8 +543,8 @@ if (typeof document !== 'undefined') {
     ctx.fillText(t.walletBack, bx + 18, by + 11);
     by += 68;
 
-    const qrSide = 210;
-    const textW = bw - qrSide - 24;
+    const qrSide = 224;
+    const textW = bw - qrSide - 26;
     ctx.fillStyle = '#526158';
     ctx.font = '700 22px system-ui, "Noto Sans TC", sans-serif';
     ctx.fillText(t.lblContacts, bx, by);
@@ -463,53 +553,46 @@ if (typeof document !== 'undefined') {
     ctx.font = '700 26px system-ui, "Noto Sans TC", sans-serif';
     const c1 = [profile.contact1Name, profile.contact1Phone].filter(Boolean).join(' · ');
     const c2 = [profile.contact2Name, profile.contact2Phone].filter(Boolean).join(' · ');
-    ctx.fillText((c1 || t.noneRecorded).slice(0, 32), bx, by);
-    by += 36;
+    ctx.fillText(truncateCanvasText(ctx, c1 || t.noneRecorded, textW), bx, by);
+    by += 38;
     if (c2) {
-      ctx.fillText(c2.slice(0, 32), bx, by);
-      by += 38;
+      ctx.fillText(truncateCanvasText(ctx, c2, textW), bx, by);
+      by += 44;
     } else {
-      by += 12;
+      by += 18;
     }
 
     ctx.fillStyle = '#244b3c';
     ctx.font = '700 22px system-ui, "Noto Sans TC", sans-serif';
     ctx.fillText(t.lblLandmark, bx, by);
-    by += 30;
+    by += 32;
     ctx.fillStyle = '#1e2923';
-    ctx.font = '800 27px system-ui, "Noto Sans TC", sans-serif';
-    for (const ln of wrapCanvasLines(ctx, profile.address || t.noneRecorded, textW).slice(0, 3)) {
+    ctx.font = '800 29px system-ui, "Noto Sans TC", sans-serif';
+    for (const ln of wrapCanvasLines(ctx, profile.address || t.noneRecorded, textW).slice(0, 5)) {
       ctx.fillText(ln, bx, by);
-      by += 34;
+      by += 38;
     }
 
-    // Bottom memo across back face
-    if (profile.memo) {
-      const memoY = padY + faceH - 122;
-      ctx.fillStyle = '#526158';
-      ctx.font = '700 20px system-ui, "Noto Sans TC", sans-serif';
-      ctx.fillText(t.lblMemo, bx, memoY);
-      ctx.fillStyle = '#1e2923';
-      ctx.font = '500 22px system-ui, "Noto Sans TC", sans-serif';
-      wrapCanvasLines(ctx, profile.memo, bw).slice(0, 2).forEach((ln, idx) => {
-        ctx.fillText(ln, bx, memoY + 26 + idx * 28);
-      });
-    }
-
-    // Draw offline QR on back right
+    // Draw offline QR on back right, strictly clamped inside qrSide x qrSide
     if (typeof QrEncode === 'function') {
       const mat = QrEncode(buildQrPayload(profile, t), { ecc: 'medium', border: 2 });
       const modules = mat.length;
-      const scale = Math.max(2, Math.floor(qrSide / modules));
-      const actual = modules * scale;
-      const qx = bx + bw - actual;
+      const cell = qrSide / modules;
+      const qx = bx + bw - qrSide;
       const qy = padY + 98;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(qx, qy, actual, actual);
+      ctx.fillRect(qx, qy, qrSide, qrSide);
       ctx.fillStyle = '#141c18';
       for (let y = 0; y < modules; y++) {
         for (let x = 0; x < modules; x++) {
-          if (mat[y][x]) ctx.fillRect(qx + x * scale, qy + y * scale, scale, scale);
+          if (mat[y][x]) {
+            ctx.fillRect(
+              qx + Math.floor(x * cell),
+              qy + Math.floor(y * cell),
+              Math.ceil((x + 1) * cell) - Math.floor(x * cell),
+              Math.ceil((y + 1) * cell) - Math.floor(y * cell)
+            );
+          }
         }
       }
     }
@@ -584,13 +667,7 @@ if (typeof document !== 'undefined') {
     bAddrB.textContent = `${t.lblLandmark}: `;
     bAddr.append(bAddrB, document.createTextNode(profile.address || t.noneRecorded));
 
-    const bMemo = document.createElement('div');
-    bMemo.className = 'print-row';
-    const bMemoB = document.createElement('strong');
-    bMemoB.textContent = `${t.lblMemo}: `;
-    bMemo.append(bMemoB, document.createTextNode(profile.memo || t.noneRecorded));
-
-    bText.append(bContacts, bAddr, bMemo);
+    bText.append(bContacts, bAddr);
     const qrBox = document.createElement('div');
     qrBox.className = 'print-qr-box';
     const qrC = document.createElement('canvas');
@@ -639,9 +716,28 @@ if (typeof document !== 'undefined') {
     buildContactButtons(el('driverContacts'), contacts);
 
     if (activeMode === 'lock') renderLockCanvas();
-    if (activeMode === 'wallet') {
-      renderWalletCanvas();
-      renderPrintSheet();
+    if (activeMode === 'wallet') renderWalletCanvas();
+    renderPrintSheet();
+  }
+
+  const fieldIdByKey = {
+    name: 'fieldName',
+    allergy: 'fieldAllergy',
+    conditions: 'fieldConditions',
+    hospital: 'fieldHospital',
+    contact1Name: 'fieldContact1Name',
+    contact2Name: 'fieldContact2Name',
+    address: 'fieldAddress',
+    memo: 'fieldMemo'
+  };
+
+  function syncIdGuardUI(data) {
+    const flagged = new Set(findIdPatternFields(data));
+    const hasWarn = flagged.size > 0;
+    el('idGuardWarn').hidden = !hasWarn;
+    el('idGuardWarnBottom').hidden = !hasWarn;
+    for (const [key, domId] of Object.entries(fieldIdByKey)) {
+      el(domId)?.classList.toggle('field-id-warn', flagged.has(key));
     }
   }
 
@@ -669,7 +765,7 @@ if (typeof document !== 'undefined') {
     el('fieldContact2Phone').placeholder = t.phContact2Phone;
     el('fieldAddress').placeholder = t.phAddress;
     el('fieldMemo').placeholder = t.phMemo;
-    el('idGuardWarn').hidden = !hasIdPattern(profile);
+    syncIdGuardUI(profile);
   }
 
   function readFormValues() {
@@ -820,10 +916,16 @@ if (typeof document !== 'undefined') {
   el('subMedicalBtn').onclick = () => setSubView('medical');
   el('jumpEditBtn').onclick = () => setMode('edit');
 
+  function exitDriverOverlay() {
+    el('driverOverlay').hidden = true;
+    if (!wakeBeforeDriver && wakeActive) syncWakeLock(false);
+  }
+
   // Wake lock & fullscreen driver mode
   el('wakeLockViewBtn').onclick = () => syncWakeLock(!wakeActive);
   el('wakeLockMedBtn').onclick = () => syncWakeLock(!wakeActive);
   el('taxiFullscreenBtn').onclick = () => {
+    wakeBeforeDriver = wakeActive;
     driverRotated = false;
     el('driverStage').classList.remove('rotated');
     el('driverOverlay').hidden = false;
@@ -833,59 +935,102 @@ if (typeof document !== 'undefined') {
     driverRotated = !driverRotated;
     el('driverStage').classList.toggle('rotated', driverRotated);
   };
-  el('driverExitBtn').onclick = () => {
-    el('driverOverlay').hidden = true;
-  };
+  el('driverExitBtn').onclick = exitDriverOverlay;
 
-  // Clear local cache with 2-step confirmation
-  el('clearCacheBtn').onclick = () => {
-    el('clearConfirmBar').hidden = false;
-  };
-  el('confirmClearNo').onclick = () => {
-    el('clearConfirmBar').hidden = true;
-  };
-  el('confirmClearYes').onclick = () => {
-    el('clearConfirmBar').hidden = true;
-    persistProfile(sampleFor(currentMessages()), true);
-    renderViews();
-    populateForm();
-    showToast(currentMessages().cacheCleared);
-  };
-
-  // Edit form bindings
+  // Edit form bindings & destructive-action guard (R099)
   const formIds = [
     'fieldName', 'fieldBlood', 'fieldAllergy', 'fieldConditions', 'fieldHospital',
     'fieldContact1Name', 'fieldContact1Phone', 'fieldContact2Name', 'fieldContact2Phone',
     'fieldAddress', 'fieldMemo'
   ];
+  function hideEditConfirm() {
+    pendingEditAction = null;
+    el('editConfirmBar').hidden = true;
+  }
+  function hideEditUndo() {
+    clearTimeout(undoTimer);
+    undoTimer = null;
+    lastClearedSnapshot = null;
+    el('editUndoBar').hidden = true;
+  }
   for (const id of formIds) {
     el(id).addEventListener('input', () => {
+      hideEditConfirm();
+      hideEditUndo();
       const next = readFormValues();
-      el('idGuardWarn').hidden = !hasIdPattern(next);
+      syncIdGuardUI(next);
       persistProfile(next, false);
       el('saveStatusText').textContent = currentMessages().savedNotice;
       renderViews();
     });
   }
   el('saveProfileBtn').onclick = () => {
+    hideEditConfirm();
     const next = readFormValues();
-    el('idGuardWarn').hidden = !hasIdPattern(next);
+    syncIdGuardUI(next);
     persistProfile(next, false);
     renderViews();
     setMode('view');
     showToast(currentMessages().savedNotice);
   };
   el('fillSampleBtn').onclick = () => {
-    persistProfile(sampleFor(currentMessages()), true);
-    populateForm();
-    renderViews();
-    el('saveStatusText').textContent = '';
+    hideEditUndo();
+    const hasUserData = !isSample && Object.values(profile).some(Boolean);
+    if (!hasUserData) {
+      persistProfile(sampleFor(currentMessages()), true);
+      populateForm();
+      renderViews();
+      el('saveStatusText').textContent = '';
+      return;
+    }
+    const t = currentMessages();
+    pendingEditAction = 'sample';
+    el('editConfirmText').textContent = t.sampleConfirmText;
+    el('editConfirmYes').textContent = t.sampleConfirmYes;
+    el('editConfirmBar').hidden = false;
   };
   el('resetFormBtn').onclick = () => {
-    persistProfile(EMPTY_PROFILE, false);
+    hideEditUndo();
+    const t = currentMessages();
+    pendingEditAction = 'reset';
+    el('editConfirmText').textContent = t.resetConfirmText;
+    el('editConfirmYes').textContent = t.resetConfirmYes;
+    el('editConfirmBar').hidden = false;
+  };
+  el('editConfirmNo').onclick = hideEditConfirm;
+  el('editConfirmYes').onclick = () => {
+    const action = pendingEditAction;
+    hideEditConfirm();
+    const t = currentMessages();
+    if (action === 'sample') {
+      persistProfile(sampleFor(t), true);
+      populateForm();
+      renderViews();
+      el('saveStatusText').textContent = '';
+      return;
+    }
+    if (action === 'reset') {
+      lastClearedSnapshot = { profile: { ...profile }, isSample };
+      persistProfile(EMPTY_PROFILE, false, { cleared: true });
+      populateForm();
+      renderViews();
+      el('saveStatusText').textContent = t.cacheCleared;
+      el('editUndoText').textContent = t.cacheCleared;
+      el('editUndoBar').hidden = false;
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(hideEditUndo, 5000);
+    }
+  };
+  el('editUndoBtn').onclick = () => {
+    if (!lastClearedSnapshot) return;
+    const snap = lastClearedSnapshot;
+    hideEditUndo();
+    persistProfile(snap.profile, snap.isSample);
     populateForm();
     renderViews();
-    el('saveStatusText').textContent = currentMessages().cacheCleared;
+    const t = currentMessages();
+    el('saveStatusText').textContent = t.undoRestored;
+    showToast(t.undoRestored);
   };
 
   // Lock screen & wallet output bindings
@@ -908,6 +1053,26 @@ if (typeof document !== 'undefined') {
   el('downloadLockBtn').onclick = () => {
     renderLockCanvas();
     downloadCanvasPng(el('lockCanvas'), 'sos-card-lockscreen.png');
+  };
+  el('shareLockBtn').onclick = async () => {
+    renderLockCanvas();
+    const canvas = el('lockCanvas');
+    const t = currentMessages();
+    if (!canvas) return;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (blob && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+      const file = new File([blob], 'sos-card-lockscreen.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: t.appName });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+    downloadCanvasPng(canvas, 'sos-card-lockscreen.png');
+    showToast(t.shareLockFallback);
   };
   el('downloadWalletBtn').onclick = () => {
     renderWalletCanvas();
@@ -949,9 +1114,12 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (wakeActive) syncWakeLock(!document.hidden);
   });
+  window.addEventListener('beforeprint', () => {
+    renderPrintSheet();
+  });
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !el('driverOverlay').hidden) {
-      el('driverOverlay').hidden = true;
+      exitDriverOverlay();
     }
   });
 

@@ -4,7 +4,7 @@
 
 - **目標**：提供長輩與家屬事前準備型的三合一離線工具——「急診鎖屏卡（9:19.5 PNG）」、「皮夾雙面摺疊卡（300dpi PNG + `@media print`）」與「隨身亮屏檢視（計程車特大字回家地標卡 + 急診醫療卡 + 純 JS 離線 QR + Wake Lock）」。
 - **使用情境**：子女於「編輯卡片」協助填寫稱謂、血型、藥物過敏、重大慢性病／醫囑、常去醫院、1–2 位緊急聯絡人、住家與明顯下車地標、看診必問備忘後，立即下載鎖屏圖設定為長輩手機鎖屏、列印皮夾摺疊卡，並將本網頁加入手機主畫面供隨時亮屏出示。
-- **目前版本**：`v001 · Beta`（2026-12-25 首版上線）。
+- **目前版本**：`v002 · Beta`（2026-12-26 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）。
 
 ## 施工前查核與適用條件
 
@@ -75,3 +75,15 @@ node tools/stability-smoke.mjs sos-card
 - **正式網址 / Pages**：[https://peterkuo.github.io/sos-card/](https://peterkuo.github.io/sos-card/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `bc29675076838ae84c67f681a01de157b88617b4`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## v002 評審修繕紀錄（2026-12-26）
+- **修繕依據**：[docs/REVIEW.md](REVIEW.md)（原評分 77）之關鍵 Bug 與 Top 3 高槓桿升級建議，並同步落實 `R098`、`R099`、`R100`。
+- **主要變更**：
+  1. **P0 司機橫向旋轉修復與 Wake Lock 復原**：`.driver-stage.rotated` 補上 `flex-shrink: 0`、橫向視口基準尺寸與 `vh` 字級，徹底解決 390px 手機旋轉 90° 縮成方塊破版；離開司機全螢幕自動復原進入前之 Wake Lock 狀態。
+  2. **P0 移除隨身醫療卡清空鍵＋編輯頁防誤觸與 Undo（R099）**：移除急診展示頁 `#viewMedical` 底部的 `#clearCacheBtn`，改於「編輯卡片」為 `#resetFormBtn` 與 `#fillSampleBtn` 補上二段確認條（`#editConfirmBar`）與 5 秒復原條（`#editUndoBar`）；寫入 `cleared: true` 解決清空欄位後重整跳回範例資料的狀態矛盾。
+  3. **急救 QR 瘦身＋Canvas 防撞字＋`beforeprint`＋原生圖片分享**：`buildQrPayload` 移除非緊急 `memo` 並將總長度控管在 ≤260 UTF-8 bytes（132px／17mm 皆可秒掃）；鎖屏與皮夾 Canvas 改用寬度量測省略號與不腰斬英文單字換行，皮夾正面姓名與血型角標分區永不撞字、QR 嚴格限框且註冊 `beforeprint` 即時渲染避免非皮夾分頁列印空白；鎖屏頁新增 `#shareLockBtn` 優先呼叫 `navigator.share({ files })` 傳圖給家人並提供下載 fallback，同時調整 `.seg-btn.active` 減少實心深綠搶焦點。
+  4. **首屏瘦身、身分證防呆強化與 Top Layer Toast（R098/R100）**：壓縮手機首屏頂部 `.mode-tabs`、`.sub-switch` 與 `#sampleNotice` 高度（維持 ≥44px 熱區）；放寬 `hasIdPattern` 不依賴 `\b` 並涵蓋新式居留證 `8/9`，於頂部與儲存鈕上方同步警示並紅框高亮命中欄位；`#toast` 升級 `popover="manual"` 避開 `<dialog>` 遮罩；補齊 18 語系新增鍵值並重建 `offline.html`。
+- **驗收結果**：
+  - `node --test tools/verify.mjs`：21/21 通過（含密集中文 QR 壓測、身分證防呆、旋轉樣式與 R098/R099 回歸測試）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs sos-card`：PASS（0 error, 0 warn）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sos-card`：PASS（5/5 gates）。

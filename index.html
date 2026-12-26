@@ -176,15 +176,6 @@
             </svg>
             <span data-text="wakeOff">Keep Screen On</span>
           </button>
-          <button id="clearCacheBtn" type="button" class="btn-danger-outline btn-giant" data-text="clearCacheBtn">Clear Local Cache</button>
-        </div>
-
-        <div id="clearConfirmBar" class="confirm-bar" role="alert" hidden>
-          <span data-text="clearConfirmText">Remove all saved card details on this device?</span>
-          <div class="confirm-actions">
-            <button id="confirmClearYes" type="button" class="btn-danger" data-text="clearConfirmYes">Confirm Clear</button>
-            <button id="confirmClearNo" type="button" class="btn-soft" data-text="clearConfirmNo">Cancel</button>
-          </div>
         </div>
       </div>
     </section>
@@ -254,11 +245,25 @@
         </label>
       </div>
 
+      <div id="idGuardWarnBottom" class="id-warn" role="alert" hidden data-text="idWarnText">
+        Possible ID number detected. Please remove National ID numbers for privacy.
+      </div>
       <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
       <div class="big-actions">
         <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
         <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="fillSample">Load Sample</button>
         <button id="resetFormBtn" type="button" class="btn-danger-outline btn-giant" data-text="resetForm">Clear Fields</button>
+      </div>
+      <div id="editConfirmBar" class="confirm-bar" role="alert" hidden>
+        <span id="editConfirmText" data-text="resetConfirmText">Clear all fields on this device? You can undo within 5 seconds.</span>
+        <div class="confirm-actions">
+          <button id="editConfirmYes" type="button" class="btn-danger" data-text="resetConfirmYes">Confirm Clear</button>
+          <button id="editConfirmNo" type="button" class="btn-soft" data-text="clearConfirmNo">Cancel</button>
+        </div>
+      </div>
+      <div id="editUndoBar" class="undo-bar" role="status" aria-live="polite" hidden>
+        <span id="editUndoText" data-text="cacheCleared">Local card data cleared.</span>
+        <button id="editUndoBtn" type="button" class="btn-inline" data-text="undoBtn">Undo</button>
       </div>
     </section>
 
@@ -294,6 +299,7 @@
 
       <div class="big-actions">
         <button id="downloadLockBtn" type="button" class="btn-primary btn-giant" data-text="lockDownload">Download Lock Screen PNG (9:19.5)</button>
+        <button id="shareLockBtn" type="button" class="btn-soft btn-giant" data-text="shareLockBtn">Share Lock Screen to Family</button>
       </div>
     </section>
 
@@ -379,6 +385,6 @@
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
