@@ -254,6 +254,10 @@
       </label>
       <p id="phoneWarning" role="status" data-text="invalidPhone" hidden></p>
       <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
+      <div id="cardConflict" class="confirm-bar" role="alert" hidden>
+        <span data-text="conflict"></span>
+        <button id="reloadCard" type="button" class="btn-soft btn-giant" data-text="reloadCard">Discard my edits and load the latest card</button>
+      </div>
       <div class="big-actions">
         <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
         <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="previewSample">Preview sample</button>

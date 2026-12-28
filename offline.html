@@ -1221,6 +1221,10 @@ button:disabled { cursor: default; opacity: .58; }
       </label>
       <p id="phoneWarning" role="status" data-text="invalidPhone" hidden></p>
       <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
+      <div id="cardConflict" class="confirm-bar" role="alert" hidden>
+        <span data-text="conflict"></span>
+        <button id="reloadCard" type="button" class="btn-soft btn-giant" data-text="reloadCard">Discard my edits and load the latest card</button>
+      </div>
       <div class="big-actions">
         <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
         <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="previewSample">Preview sample</button>
@@ -1367,6 +1371,8 @@ const RELEASE = 'v003';
 
 const messages = {
   "en": {
+    "conflict": "This card changed in another tab. Your changes were not saved.",
+    "reloadCard": "Discard my changes and load the latest card",
     "name": "English",
     "appName": "Emergency & Home Card",
     "pastTitle": "Version history",
@@ -1488,6 +1494,8 @@ const messages = {
     "sampleMemo": "1. Does this medicine conflict with anticoagulants?\n2. Any blood test needed next visit?"
   },
   "zh-TW": {
+    "conflict": "另一分頁已變更卡片，這次修改未儲存。",
+    "reloadCard": "捨棄這次修改，載入最新卡片",
     "name": "繁體中文",
     "appName": "急診鎖屏與回家地標卡",
     "pastTitle": "歷史版本",
@@ -1609,6 +1617,8 @@ const messages = {
     "sampleMemo": "1. 這顆藥會不會跟抗凝血劑衝突？\n2. 下次回診需不需要抽血？"
   },
   "zh-CN": {
+    "conflict": "另一标签页已更改卡片，本次修改未保存。",
+    "reloadCard": "放弃本次修改，载入最新卡片",
     "name": "简体中文",
     "appName": "急诊锁屏与回家地标卡",
     "pastTitle": "历史版本",
@@ -1730,6 +1740,8 @@ const messages = {
     "sampleMemo": "1. 这药是否与抗凝药冲突？\n2. 下次复诊是否需要抽血？"
   },
   "ja": {
+    "conflict": "別のタブでカードが変更されました。変更は保存されていません。",
+    "reloadCard": "変更を破棄して最新のカードを読み込む",
     "name": "日本語",
     "appName": "緊急医療・帰宅カード",
     "pastTitle": "バージョン履歴",
@@ -1851,6 +1863,8 @@ const messages = {
     "sampleMemo": "1. 抗凝固薬との併用は問題ありませんか？\n2. 次回の採血予定はありますか？"
   },
   "ko": {
+    "conflict": "다른 탭에서 카드가 변경되어 저장되지 않았습니다.",
+    "reloadCard": "변경 사항을 버리고 최신 카드 불러오기",
     "name": "한국어",
     "appName": "응급 의료·귀가 카드",
     "pastTitle": "버전 기록",
@@ -1975,6 +1989,8 @@ const messages = {
 
 const restTranslations = {
   "es": {
+    "conflict": "La tarjeta cambió en otra pestaña. No se guardaron tus cambios.",
+    "reloadCard": "Descartar mis cambios y cargar la última tarjeta",
     "name": "Español",
     "appName": "Tarjeta médica y hogar",
     "pastTitle": "Historial de versiones",
@@ -2096,6 +2112,8 @@ const restTranslations = {
     "sampleMemo": "1. ¿Conflicto con anticoagulantes?\n2. ¿Análisis de sangre en la próxima cita?"
   },
   "pt": {
+    "conflict": "O cartão mudou em outra aba. Suas alterações não foram salvas.",
+    "reloadCard": "Descartar alterações e carregar o cartão atualizado",
     "name": "Português",
     "appName": "Cartão médico e retorno",
     "pastTitle": "Histórico de versões",
@@ -2217,6 +2235,8 @@ const restTranslations = {
     "sampleMemo": "1. Conflito com anticoagulante?\n2. Exame de sangue na próxima visita?"
   },
   "fr": {
+    "conflict": "Carte modifiée dans un autre onglet. Modifications non enregistrées.",
+    "reloadCard": "Abandonner mes modifications et charger la carte à jour",
     "name": "Français",
     "appName": "Carte urgence et retour",
     "pastTitle": "Historique des versions",
@@ -2338,6 +2358,8 @@ const restTranslations = {
     "sampleMemo": "1. Interaction avec l’anticoagulant ?\n2. Prise de sang au prochain rendez-vous ?"
   },
   "de": {
+    "conflict": "Karte in anderem Tab geändert. Änderungen nicht gespeichert.",
+    "reloadCard": "Eigene Änderungen verwerfen und aktuelle Karte laden",
     "name": "Deutsch",
     "appName": "Notfall- & Heimwegkarte",
     "pastTitle": "Versionsverlauf",
@@ -2459,6 +2481,8 @@ const restTranslations = {
     "sampleMemo": "1. Wechselwirkung mit Blutverdünner?\n2. Nächstes Mal Blutbild nötig?"
   },
   "it": {
+    "conflict": "Carta modificata in un’altra scheda. Modifiche non salvate.",
+    "reloadCard": "Annulla le mie modifiche e carica la carta aggiornata",
     "name": "Italiano",
     "appName": "Scheda medica e rientro",
     "pastTitle": "Cronologia versioni",
@@ -2580,6 +2604,8 @@ const restTranslations = {
     "sampleMemo": "1. Conflitto con anticoagulanti?\n2. Esami del sangue alla prossima visita?"
   },
   "ru": {
+    "conflict": "Карточка изменена в другой вкладке. Ваши изменения не сохранены.",
+    "reloadCard": "Отменить изменения и загрузить текущую карточку",
     "name": "Русский",
     "appName": "Медкарта и адрес дома",
     "pastTitle": "История версий",
@@ -2701,6 +2727,8 @@ const restTranslations = {
     "sampleMemo": "1. Совместимость с антикоагулянтами?\n2. Нужен ли анализ крови?"
   },
   "tr": {
+    "conflict": "Kart başka bir sekmede değişti. Değişiklikleriniz kaydedilmedi.",
+    "reloadCard": "Değişikliklerimi at ve güncel kartı yükle",
     "name": "Türkçe",
     "appName": "Acil sağlık ve ev kartı",
     "pastTitle": "Sürüm geçmişi",
@@ -2822,6 +2850,8 @@ const restTranslations = {
     "sampleMemo": "1. Kan sulandırıcıyla etkileşir mi?\n2. Gelecek sefer kan tahlili gerekir mi?"
   },
   "ar": {
+    "conflict": "تغيرت البطاقة في علامة تبويب أخرى. لم تُحفظ تعديلاتك.",
+    "reloadCard": "تجاهل تعديلاتي وتحميل أحدث بطاقة",
     "name": "العربية",
     "appName": "بطاقة الطوارئ والعودة",
     "pastTitle": "سجل الإصدارات",
@@ -2943,6 +2973,8 @@ const restTranslations = {
     "sampleMemo": "1. هل يتعارض مع مميع الدم؟\n2. هل يلزم فحص دم قادمًا؟"
   },
   "hi": {
+    "conflict": "दूसरे टैब में कार्ड बदला गया है। आपके बदलाव सहेजे नहीं गए।",
+    "reloadCard": "मेरे बदलाव हटाकर नवीनतम कार्ड खोलें",
     "name": "हिन्दी",
     "appName": "आपातकालीन व घर कार्ड",
     "pastTitle": "संस्करण इतिहास",
@@ -3064,6 +3096,8 @@ const restTranslations = {
     "sampleMemo": "1. क्या रक्त पतला दवा से टकराव है?\n2. अगली बार खून की जाँच?"
   },
   "bn": {
+    "conflict": "অন্য ট্যাবে কার্ড বদলেছে। আপনার পরিবর্তন সংরক্ষিত হয়নি।",
+    "reloadCard": "আমার পরিবর্তন বাদ দিয়ে সর্বশেষ কার্ড খুলুন",
     "name": "বাংলা",
     "appName": "জরুরি স্বাস্থ্য ও বাড়ি কার্ড",
     "pastTitle": "সংস্করণের ইতিহাস",
@@ -3185,6 +3219,8 @@ const restTranslations = {
     "sampleMemo": "1. রক্ত পাতলার ওষুধের সাথে সংঘাত?\n2. পরের বার রক্ত পরীক্ষা লাগবে?"
   },
   "id": {
+    "conflict": "Kartu berubah di tab lain. Perubahan Anda tidak disimpan.",
+    "reloadCard": "Buang perubahan saya dan muat kartu terbaru",
     "name": "Bahasa Indonesia",
     "appName": "Kartu Darurat & Pulang",
     "pastTitle": "Riwayat versi",
@@ -3306,6 +3342,8 @@ const restTranslations = {
     "sampleMemo": "1. Bentrok dengan pengencer darah?\n2. Perlu cek darah kontrol nanti?"
   },
   "vi": {
+    "conflict": "Thẻ đã thay đổi ở tab khác. Chưa lưu thay đổi của bạn.",
+    "reloadCard": "Bỏ thay đổi của tôi và tải thẻ mới nhất",
     "name": "Tiếng Việt",
     "appName": "Thẻ cấp cứu & về nhà",
     "pastTitle": "Lịch sử phiên bản",
@@ -3427,6 +3465,8 @@ const restTranslations = {
     "sampleMemo": "1. Có xung đột với thuốc chống đông không?\n2. Lần tới có cần xét nghiệm máu?"
   },
   "th": {
+    "conflict": "บัตรถูกแก้ไขในแท็บอื่น การแก้ไขของคุณยังไม่ได้บันทึก",
+    "reloadCard": "ทิ้งการแก้ไขของฉันและโหลดบัตรล่าสุด",
     "name": "ไทย",
     "appName": "บัตรฉุกเฉินและกลับบ้าน",
     "pastTitle": "ประวัติเวอร์ชัน",
@@ -4929,6 +4969,22 @@ const EMPTY_PROFILE = Object.freeze({
   memo: ''
 });
 
+// A tab can confirm only fields it has actually seen. Preserve unrelated
+// changes and keep other tabs' unfinished edits out of the output.
+function mergeCard(base, next, remote, pending, save) {
+  const result = { ...remote };
+  const draft = new Set(pending);
+  for (const key of Object.keys(EMPTY_PROFILE)) {
+    if (next[key] !== base[key]) {
+      if (remote[key] !== base[key] && remote[key] !== next[key]) return null;
+      result[key] = next[key];
+      draft.add(key);
+    }
+    if (save && result[key] === next[key]) draft.delete(key);
+  }
+  return { result, pending: [...draft] };
+}
+
 function sanitizeProfile(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (raw.schemaVersion !== undefined && raw.schemaVersion !== PROFILE_SCHEMA) return null;
@@ -5058,7 +5114,7 @@ function wrapCanvasLines(ctx, text, maxWidth) {
 if (typeof module !== 'undefined') {
   module.exports = {
     PROFILE_SCHEMA, EMPTY_PROFILE, sanitizeProfile, hasIdPattern, findIdPatternFields,
-    buildQrPayload, cleanDialNumber, truncateCanvasText, wrapCanvasLines
+    buildQrPayload, cleanDialNumber, truncateCanvasText, wrapCanvasLines, mergeCard
   };
 }
 
@@ -5096,6 +5152,11 @@ if (typeof document !== 'undefined') {
   let pendingEditAction = null;
   let lastClearedSnapshot = null;
   let profile = { ...EMPTY_PROFILE };
+  let baseline = { ...EMPTY_PROFILE };
+  let baselineRaw = null;
+  let generation = '';
+  let conflict = false;
+  let queued = 0;
 
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
@@ -5128,9 +5189,16 @@ if (typeof document !== 'undefined') {
   function loadStoredProfile() {
     let raw = null;
     try { raw = localStorage.getItem(profileKey); } catch {}
+    baselineRaw = raw;
+    baseline = { ...EMPTY_PROFILE };
+    profile = { ...EMPTY_PROFILE };
+    isSample = !raw;
+    confirmed = legacy = false;
+    generation = '';
     if (raw) {
       try {
         const obj = JSON.parse(raw);
+        generation = obj?.generation || '';
         if (obj && typeof obj === 'object' && obj.schemaVersion === PROFILE_SCHEMA && obj.cleared === true) {
           profile = { ...EMPTY_PROFILE };
           isSample = false;
@@ -5139,6 +5207,7 @@ if (typeof document !== 'undefined') {
         const parsed = sanitizeProfile(obj);
         if (parsed) {
           profile = parsed;
+          baseline = { ...parsed };
           legacy = obj.legacy === true || typeof obj.confirmed !== 'boolean';
           confirmed = !legacy && obj.confirmed === true;
           isSample = false;
@@ -5148,20 +5217,101 @@ if (typeof document !== 'undefined') {
     }
   }
 
-  function persistProfile(next, options = {}) {
-    profile = { ...EMPTY_PROFILE, ...next };
-    isSample = false;
-    const hasAny = Object.values(profile).some(Boolean);
-    confirmed = hasAny && options.confirmed === true;
-    legacy = hasAny && !confirmed && options.legacy === true;
-    const payload = { schemaVersion: PROFILE_SCHEMA, ...profile, confirmed, legacy };
-    if (!hasAny) payload.cleared = true;
+  function writeCard(next, action, restore) {
+    const raw = localStorage.getItem(profileKey);
+    let stored;
+    try { stored = JSON.parse(raw); } catch { stored = null; }
+    const remote = sanitizeProfile(stored) || { ...EMPTY_PROFILE };
+    const replace = action === 'clear' || action === 'undo';
+    if ((stored?.generation || '') !== generation || (baselineRaw && !raw) ||
+        (replace && raw !== baselineRaw) || (legacy && raw !== baselineRaw)) return null;
+    const save = action === 'save';
+    const pending = Array.isArray(stored?.pending) ? stored.pending :
+      stored && !stored.confirmed ? Object.keys(remote).filter(k => remote[k]) : [];
+    const merged = replace ? { result: next, pending: restore?.pending || [] } :
+      mergeCard(baseline, next, remote, pending, save);
+    if (!merged) return null;
+    const any = Object.values(merged.result).some(Boolean);
+    const approved = any && (restore ? restore.confirmed : save && !merged.pending.length);
+    const old = any && !approved && (restore ? restore.legacy : legacy);
+    const epoch = replace || !any ? (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random()) : generation;
+    const revision = (Number.isSafeInteger(stored?.revision) ? stored.revision : 0) + 1;
+    const payload = { schemaVersion: PROFILE_SCHEMA, ...merged.result, confirmed: approved, revision,
+      legacy: old, generation: epoch, pending: merged.pending };
+    if (!any) payload.cleared = true;
+    const text = JSON.stringify(payload);
     try {
-      localStorage.setItem(profileKey, JSON.stringify(payload));
+      localStorage.setItem(profileKey, text);
+    } catch (error) {
+      throw new Error('Card storage unavailable', { cause: error });
+    }
+    // A stale form must not gain permission to clear unseen fields.
+    baseline = { ...next };
+    if (Object.keys(EMPTY_PROFILE).every(k => next[k] === merged.result[k])) baselineRaw = text;
+    generation = epoch;
+    return payload;
+  }
+
+  async function persistProfile(next, action, restore) {
+    queued++;
+    const run = async () => {
+      if (conflict) return null;
+      // A renderer may still have an older storage snapshot when the previous
+      // writer releases the lock. Check its short-lived revision marker first.
+      if (!await storageCaughtUp()) return null;
+      const payload = writeCard(next, action, restore);
+      if (payload) await announceRevision(payload.revision);
+      return payload;
+    };
+    try {
+      const payload = navigator.locks?.request ? await navigator.locks.request(profileKey, run)
+        : conflict ? null : writeCard(next, action, restore);
+      if (!payload) {
+        conflict = true;
+        confirmed = false;
+        el('cardConflict').hidden = false;
+        el('saveStatusText').textContent = currentMessages().conflict;
+        showToast(currentMessages().conflict);
+        renderViews();
+        return false;
+      }
+      if (action !== 'draft') {
+        loadStoredProfile();
+        isSample = false;
+      }
       return true;
     } catch {
+      el('saveStatusText').textContent = currentMessages().storeError;
+      showToast(currentMessages().storeError);
       return false;
+    } finally { queued--; }
+  }
+
+  const marker = profileKey + ':revision:';
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function announceRevision(revision) {
+    return new Promise((resolve, reject) => {
+      navigator.locks.request(marker + revision, { mode:'shared' }, async () => {
+        resolve();
+        await delay(1000);
+      }).catch(reject);
+    });
+  }
+  async function storageCaughtUp() {
+    const { held } = await navigator.locks.query();
+    const latest = Math.max(0, ...held.filter(x => x.name.startsWith(marker))
+      .map(x => Number(x.name.slice(marker.length))));
+    if (!latest) return true;
+    for (let i = 0; i < 8; i++) {
+      const raw = localStorage.getItem(profileKey);
+      try {
+        if (raw && JSON.parse(raw)?.revision >= latest) return true;
+      } catch {
+        return false;
+      }
+      await delay(8);
     }
+    return false;
   }
 
   function showToast(text) {
@@ -5649,6 +5799,7 @@ if (typeof document !== 'undefined') {
     el('medLandmark').textContent = card.address || t.noneRecorded;
     el('medMemo').textContent = card.memo || t.noneRecorded;
     buildContactButtons(el('medContacts'), contacts);
+    if (!el('medContacts').childElementCount) el('medContacts').textContent = t.noneRecorded;
 
     const payload = allowed ? buildQrPayload(card, t) : '';
     if (allowed) {
@@ -5809,6 +5960,7 @@ if (typeof document !== 'undefined') {
     } catch {
       wakeActive = false;
       updateWakeButtons();
+      showToast(currentMessages().wakeUnsupported);
     } finally {
       wakeRequesting = false;
     }
@@ -5912,6 +6064,23 @@ if (typeof document !== 'undefined') {
     lastClearedSnapshot = null;
     el('editUndoBar').hidden = true;
   }
+  function refreshCard() {
+    hideEditConfirm();
+    hideEditUndo();
+    conflict = false;
+    el('cardConflict').hidden = true;
+    el('saveStatusText').textContent = '';
+    loadStoredProfile();
+    if (qrDialog.open) qrDialog.close();
+    if (!el('driverOverlay').hidden) exitDriverOverlay();
+    setMode(activeMode === 'edit' || needsReview() ? 'edit' : 'view');
+    renderViews();
+  }
+  el('reloadCard').onclick = refreshCard;
+  window.addEventListener('storage', event => {
+    if (event.key !== profileKey && event.key !== null) return;
+    if (activeMode !== 'edit' && !queued && !conflict && localStorage.getItem(profileKey) !== baselineRaw) refreshCard();
+  });
   for (const id of formIds) {
     el(id).addEventListener('input', () => {
       hideEditConfirm();
@@ -5919,12 +6088,14 @@ if (typeof document !== 'undefined') {
       const next = readFormValues();
       syncIdGuardUI(next);
       el('reviewed').checked = false;
-      const stored = persistProfile(next, { legacy });
-      el('saveStatusText').textContent = stored ? currentMessages().draft : currentMessages().storeError;
+      profile = next;
+      isSample = confirmed = false;
+      el('saveStatusText').textContent = currentMessages().draft;
       renderViews();
+      persistProfile(next, 'draft');
     });
   }
-  el('saveProfileBtn').onclick = () => {
+  el('saveProfileBtn').onclick = async () => {
     hideEditConfirm();
     hideEditUndo();
     const t = currentMessages();
@@ -5935,12 +6106,18 @@ if (typeof document !== 'undefined') {
     }
     const next = readFormValues();
     syncIdGuardUI(next);
-    const stored = persistProfile(next, { confirmed: true });
+    if (!await persistProfile(next, 'save')) return;
     el('reviewed').checked = false;
     renderViews();
-    el('saveStatusText').textContent = stored ? t.savedNotice : t.storeError;
+    if (needsReview()) {
+      populateForm();
+      el('saveStatusText').textContent = t.draft;
+      showToast(t.draft);
+      return;
+    }
+    el('saveStatusText').textContent = t.savedNotice;
     setMode('view');
-    showToast(!stored ? t.storeError : invalidPhone() ? t.invalidPhone : t.savedNotice);
+    showToast(invalidPhone() ? t.invalidPhone : t.savedNotice);
   };
   el('fillSampleBtn').onclick = () => {
     hideEditConfirm();
@@ -5959,17 +6136,15 @@ if (typeof document !== 'undefined') {
     el('editConfirmBar').hidden = false;
   };
   el('editConfirmNo').onclick = hideEditConfirm;
-  el('editConfirmYes').onclick = () => {
+  el('editConfirmYes').onclick = async () => {
     const action = pendingEditAction;
     hideEditConfirm();
     const t = currentMessages();
     if (action === 'reset') {
-      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy };
-      if (!persistProfile(EMPTY_PROFILE)) {
-        ({ profile, confirmed, legacy } = lastClearedSnapshot);
+      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy,
+        pending: confirmed ? [] : Object.keys(profile).filter(k => profile[k]) };
+      if (!await persistProfile(EMPTY_PROFILE, 'clear')) {
         lastClearedSnapshot = null;
-        showToast(t.storeError);
-        el('saveStatusText').textContent = t.storeError;
         return;
       }
       populateForm();
@@ -5981,15 +6156,15 @@ if (typeof document !== 'undefined') {
       undoTimer = setTimeout(hideEditUndo, 5000);
     }
   };
-  el('editUndoBtn').onclick = () => {
+  el('editUndoBtn').onclick = async () => {
     if (!lastClearedSnapshot) return;
     const snap = lastClearedSnapshot;
     hideEditUndo();
-    const restored = persistProfile(snap.profile, snap);
+    if (!await persistProfile(snap.profile, 'undo', snap)) return;
     populateForm();
     renderViews();
     const t = currentMessages();
-    el('saveStatusText').textContent = restored ? t.undoRestored : t.storeError;
+    el('saveStatusText').textContent = t.undoRestored;
     showToast(el('saveStatusText').textContent);
   };
 

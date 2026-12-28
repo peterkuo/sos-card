@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const calc = createRequire(import.meta.url)('../app.js');
 
+test('disjoint changes survive either order and unseen drafts stay unconfirmed', () => {
+  const base = { ...calc.EMPTY_PROFILE, hospital:'QA-BASE' };
+  for (const [one,two] of [['name','address'],['address','name']]) {
+    const first = {...base,[one]:'A'};
+    const second = {...base,[two]:'B'};
+    const both = calc.mergeCard(base,second,first,[one],false);
+    assert.deepEqual(both.result,{...first,[two]:'B'});
+    const saved = calc.mergeCard(first,first,both.result,both.pending,true);
+    assert.deepEqual(saved.pending,[two]);
+    assert.deepEqual(calc.mergeCard(second,second,saved.result,saved.pending,true).pending,[]);
+  }
+});
+
+test('same-field conflicts and a remote deletion cannot be overwritten silently', () => {
+  const base = {...calc.EMPTY_PROFILE, name:'A'};
+  for (const name of ['B','']) assert.equal(calc.mergeCard(base,{...base,name:'C'},{...base,name},[],true),null);
+});
+
 test('only user-supplied profile fields enter emergency output', () => {
   for (const field of ['name','address']) {
     const clean = calc.sanitizeProfile({schemaVersion:1,[field]:'QA-ONLY'});

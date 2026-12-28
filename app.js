@@ -15,6 +15,22 @@ const EMPTY_PROFILE = Object.freeze({
   memo: ''
 });
 
+// A tab can confirm only fields it has actually seen. Preserve unrelated
+// changes and keep other tabs' unfinished edits out of the output.
+function mergeCard(base, next, remote, pending, save) {
+  const result = { ...remote };
+  const draft = new Set(pending);
+  for (const key of Object.keys(EMPTY_PROFILE)) {
+    if (next[key] !== base[key]) {
+      if (remote[key] !== base[key] && remote[key] !== next[key]) return null;
+      result[key] = next[key];
+      draft.add(key);
+    }
+    if (save && result[key] === next[key]) draft.delete(key);
+  }
+  return { result, pending: [...draft] };
+}
+
 function sanitizeProfile(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (raw.schemaVersion !== undefined && raw.schemaVersion !== PROFILE_SCHEMA) return null;
@@ -144,7 +160,7 @@ function wrapCanvasLines(ctx, text, maxWidth) {
 if (typeof module !== 'undefined') {
   module.exports = {
     PROFILE_SCHEMA, EMPTY_PROFILE, sanitizeProfile, hasIdPattern, findIdPatternFields,
-    buildQrPayload, cleanDialNumber, truncateCanvasText, wrapCanvasLines
+    buildQrPayload, cleanDialNumber, truncateCanvasText, wrapCanvasLines, mergeCard
   };
 }
 
@@ -182,6 +198,11 @@ if (typeof document !== 'undefined') {
   let pendingEditAction = null;
   let lastClearedSnapshot = null;
   let profile = { ...EMPTY_PROFILE };
+  let baseline = { ...EMPTY_PROFILE };
+  let baselineRaw = null;
+  let generation = '';
+  let conflict = false;
+  let queued = 0;
 
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
@@ -214,9 +235,16 @@ if (typeof document !== 'undefined') {
   function loadStoredProfile() {
     let raw = null;
     try { raw = localStorage.getItem(profileKey); } catch {}
+    baselineRaw = raw;
+    baseline = { ...EMPTY_PROFILE };
+    profile = { ...EMPTY_PROFILE };
+    isSample = !raw;
+    confirmed = legacy = false;
+    generation = '';
     if (raw) {
       try {
         const obj = JSON.parse(raw);
+        generation = obj?.generation || '';
         if (obj && typeof obj === 'object' && obj.schemaVersion === PROFILE_SCHEMA && obj.cleared === true) {
           profile = { ...EMPTY_PROFILE };
           isSample = false;
@@ -225,6 +253,7 @@ if (typeof document !== 'undefined') {
         const parsed = sanitizeProfile(obj);
         if (parsed) {
           profile = parsed;
+          baseline = { ...parsed };
           legacy = obj.legacy === true || typeof obj.confirmed !== 'boolean';
           confirmed = !legacy && obj.confirmed === true;
           isSample = false;
@@ -234,20 +263,101 @@ if (typeof document !== 'undefined') {
     }
   }
 
-  function persistProfile(next, options = {}) {
-    profile = { ...EMPTY_PROFILE, ...next };
-    isSample = false;
-    const hasAny = Object.values(profile).some(Boolean);
-    confirmed = hasAny && options.confirmed === true;
-    legacy = hasAny && !confirmed && options.legacy === true;
-    const payload = { schemaVersion: PROFILE_SCHEMA, ...profile, confirmed, legacy };
-    if (!hasAny) payload.cleared = true;
+  function writeCard(next, action, restore) {
+    const raw = localStorage.getItem(profileKey);
+    let stored;
+    try { stored = JSON.parse(raw); } catch { stored = null; }
+    const remote = sanitizeProfile(stored) || { ...EMPTY_PROFILE };
+    const replace = action === 'clear' || action === 'undo';
+    if ((stored?.generation || '') !== generation || (baselineRaw && !raw) ||
+        (replace && raw !== baselineRaw) || (legacy && raw !== baselineRaw)) return null;
+    const save = action === 'save';
+    const pending = Array.isArray(stored?.pending) ? stored.pending :
+      stored && !stored.confirmed ? Object.keys(remote).filter(k => remote[k]) : [];
+    const merged = replace ? { result: next, pending: restore?.pending || [] } :
+      mergeCard(baseline, next, remote, pending, save);
+    if (!merged) return null;
+    const any = Object.values(merged.result).some(Boolean);
+    const approved = any && (restore ? restore.confirmed : save && !merged.pending.length);
+    const old = any && !approved && (restore ? restore.legacy : legacy);
+    const epoch = replace || !any ? (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random()) : generation;
+    const revision = (Number.isSafeInteger(stored?.revision) ? stored.revision : 0) + 1;
+    const payload = { schemaVersion: PROFILE_SCHEMA, ...merged.result, confirmed: approved, revision,
+      legacy: old, generation: epoch, pending: merged.pending };
+    if (!any) payload.cleared = true;
+    const text = JSON.stringify(payload);
     try {
-      localStorage.setItem(profileKey, JSON.stringify(payload));
+      localStorage.setItem(profileKey, text);
+    } catch (error) {
+      throw new Error('Card storage unavailable', { cause: error });
+    }
+    // A stale form must not gain permission to clear unseen fields.
+    baseline = { ...next };
+    if (Object.keys(EMPTY_PROFILE).every(k => next[k] === merged.result[k])) baselineRaw = text;
+    generation = epoch;
+    return payload;
+  }
+
+  async function persistProfile(next, action, restore) {
+    queued++;
+    const run = async () => {
+      if (conflict) return null;
+      // A renderer may still have an older storage snapshot when the previous
+      // writer releases the lock. Check its short-lived revision marker first.
+      if (!await storageCaughtUp()) return null;
+      const payload = writeCard(next, action, restore);
+      if (payload) await announceRevision(payload.revision);
+      return payload;
+    };
+    try {
+      const payload = navigator.locks?.request ? await navigator.locks.request(profileKey, run)
+        : conflict ? null : writeCard(next, action, restore);
+      if (!payload) {
+        conflict = true;
+        confirmed = false;
+        el('cardConflict').hidden = false;
+        el('saveStatusText').textContent = currentMessages().conflict;
+        showToast(currentMessages().conflict);
+        renderViews();
+        return false;
+      }
+      if (action !== 'draft') {
+        loadStoredProfile();
+        isSample = false;
+      }
       return true;
     } catch {
+      el('saveStatusText').textContent = currentMessages().storeError;
+      showToast(currentMessages().storeError);
       return false;
+    } finally { queued--; }
+  }
+
+  const marker = profileKey + ':revision:';
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function announceRevision(revision) {
+    return new Promise((resolve, reject) => {
+      navigator.locks.request(marker + revision, { mode:'shared' }, async () => {
+        resolve();
+        await delay(1000);
+      }).catch(reject);
+    });
+  }
+  async function storageCaughtUp() {
+    const { held } = await navigator.locks.query();
+    const latest = Math.max(0, ...held.filter(x => x.name.startsWith(marker))
+      .map(x => Number(x.name.slice(marker.length))));
+    if (!latest) return true;
+    for (let i = 0; i < 8; i++) {
+      const raw = localStorage.getItem(profileKey);
+      try {
+        if (raw && JSON.parse(raw)?.revision >= latest) return true;
+      } catch {
+        return false;
+      }
+      await delay(8);
     }
+    return false;
   }
 
   function showToast(text) {
@@ -735,6 +845,7 @@ if (typeof document !== 'undefined') {
     el('medLandmark').textContent = card.address || t.noneRecorded;
     el('medMemo').textContent = card.memo || t.noneRecorded;
     buildContactButtons(el('medContacts'), contacts);
+    if (!el('medContacts').childElementCount) el('medContacts').textContent = t.noneRecorded;
 
     const payload = allowed ? buildQrPayload(card, t) : '';
     if (allowed) {
@@ -895,6 +1006,7 @@ if (typeof document !== 'undefined') {
     } catch {
       wakeActive = false;
       updateWakeButtons();
+      showToast(currentMessages().wakeUnsupported);
     } finally {
       wakeRequesting = false;
     }
@@ -998,6 +1110,23 @@ if (typeof document !== 'undefined') {
     lastClearedSnapshot = null;
     el('editUndoBar').hidden = true;
   }
+  function refreshCard() {
+    hideEditConfirm();
+    hideEditUndo();
+    conflict = false;
+    el('cardConflict').hidden = true;
+    el('saveStatusText').textContent = '';
+    loadStoredProfile();
+    if (qrDialog.open) qrDialog.close();
+    if (!el('driverOverlay').hidden) exitDriverOverlay();
+    setMode(activeMode === 'edit' || needsReview() ? 'edit' : 'view');
+    renderViews();
+  }
+  el('reloadCard').onclick = refreshCard;
+  window.addEventListener('storage', event => {
+    if (event.key !== profileKey && event.key !== null) return;
+    if (activeMode !== 'edit' && !queued && !conflict && localStorage.getItem(profileKey) !== baselineRaw) refreshCard();
+  });
   for (const id of formIds) {
     el(id).addEventListener('input', () => {
       hideEditConfirm();
@@ -1005,12 +1134,14 @@ if (typeof document !== 'undefined') {
       const next = readFormValues();
       syncIdGuardUI(next);
       el('reviewed').checked = false;
-      const stored = persistProfile(next, { legacy });
-      el('saveStatusText').textContent = stored ? currentMessages().draft : currentMessages().storeError;
+      profile = next;
+      isSample = confirmed = false;
+      el('saveStatusText').textContent = currentMessages().draft;
       renderViews();
+      persistProfile(next, 'draft');
     });
   }
-  el('saveProfileBtn').onclick = () => {
+  el('saveProfileBtn').onclick = async () => {
     hideEditConfirm();
     hideEditUndo();
     const t = currentMessages();
@@ -1021,12 +1152,18 @@ if (typeof document !== 'undefined') {
     }
     const next = readFormValues();
     syncIdGuardUI(next);
-    const stored = persistProfile(next, { confirmed: true });
+    if (!await persistProfile(next, 'save')) return;
     el('reviewed').checked = false;
     renderViews();
-    el('saveStatusText').textContent = stored ? t.savedNotice : t.storeError;
+    if (needsReview()) {
+      populateForm();
+      el('saveStatusText').textContent = t.draft;
+      showToast(t.draft);
+      return;
+    }
+    el('saveStatusText').textContent = t.savedNotice;
     setMode('view');
-    showToast(!stored ? t.storeError : invalidPhone() ? t.invalidPhone : t.savedNotice);
+    showToast(invalidPhone() ? t.invalidPhone : t.savedNotice);
   };
   el('fillSampleBtn').onclick = () => {
     hideEditConfirm();
@@ -1045,17 +1182,15 @@ if (typeof document !== 'undefined') {
     el('editConfirmBar').hidden = false;
   };
   el('editConfirmNo').onclick = hideEditConfirm;
-  el('editConfirmYes').onclick = () => {
+  el('editConfirmYes').onclick = async () => {
     const action = pendingEditAction;
     hideEditConfirm();
     const t = currentMessages();
     if (action === 'reset') {
-      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy };
-      if (!persistProfile(EMPTY_PROFILE)) {
-        ({ profile, confirmed, legacy } = lastClearedSnapshot);
+      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy,
+        pending: confirmed ? [] : Object.keys(profile).filter(k => profile[k]) };
+      if (!await persistProfile(EMPTY_PROFILE, 'clear')) {
         lastClearedSnapshot = null;
-        showToast(t.storeError);
-        el('saveStatusText').textContent = t.storeError;
         return;
       }
       populateForm();
@@ -1067,15 +1202,15 @@ if (typeof document !== 'undefined') {
       undoTimer = setTimeout(hideEditUndo, 5000);
     }
   };
-  el('editUndoBtn').onclick = () => {
+  el('editUndoBtn').onclick = async () => {
     if (!lastClearedSnapshot) return;
     const snap = lastClearedSnapshot;
     hideEditUndo();
-    const restored = persistProfile(snap.profile, snap);
+    if (!await persistProfile(snap.profile, 'undo', snap)) return;
     populateForm();
     renderViews();
     const t = currentMessages();
-    el('saveStatusText').textContent = restored ? t.undoRestored : t.storeError;
+    el('saveStatusText').textContent = t.undoRestored;
     showToast(el('saveStatusText').textContent);
   };
 

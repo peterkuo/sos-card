@@ -2,6 +2,8 @@
 
 const messages = {
   "en": {
+    "conflict": "This card changed in another tab. Your changes were not saved.",
+    "reloadCard": "Discard my changes and load the latest card",
     "name": "English",
     "appName": "Emergency & Home Card",
     "pastTitle": "Version history",
@@ -123,6 +125,8 @@ const messages = {
     "sampleMemo": "1. Does this medicine conflict with anticoagulants?\n2. Any blood test needed next visit?"
   },
   "zh-TW": {
+    "conflict": "另一分頁已變更卡片，這次修改未儲存。",
+    "reloadCard": "捨棄這次修改，載入最新卡片",
     "name": "繁體中文",
     "appName": "急診鎖屏與回家地標卡",
     "pastTitle": "歷史版本",
@@ -244,6 +248,8 @@ const messages = {
     "sampleMemo": "1. 這顆藥會不會跟抗凝血劑衝突？\n2. 下次回診需不需要抽血？"
   },
   "zh-CN": {
+    "conflict": "另一标签页已更改卡片，本次修改未保存。",
+    "reloadCard": "放弃本次修改，载入最新卡片",
     "name": "简体中文",
     "appName": "急诊锁屏与回家地标卡",
     "pastTitle": "历史版本",
@@ -365,6 +371,8 @@ const messages = {
     "sampleMemo": "1. 这药是否与抗凝药冲突？\n2. 下次复诊是否需要抽血？"
   },
   "ja": {
+    "conflict": "別のタブでカードが変更されました。変更は保存されていません。",
+    "reloadCard": "変更を破棄して最新のカードを読み込む",
     "name": "日本語",
     "appName": "緊急医療・帰宅カード",
     "pastTitle": "バージョン履歴",
@@ -486,6 +494,8 @@ const messages = {
     "sampleMemo": "1. 抗凝固薬との併用は問題ありませんか？\n2. 次回の採血予定はありますか？"
   },
   "ko": {
+    "conflict": "다른 탭에서 카드가 변경되어 저장되지 않았습니다.",
+    "reloadCard": "변경 사항을 버리고 최신 카드 불러오기",
     "name": "한국어",
     "appName": "응급 의료·귀가 카드",
     "pastTitle": "버전 기록",
@@ -610,6 +620,8 @@ const messages = {
 
 const restTranslations = {
   "es": {
+    "conflict": "La tarjeta cambió en otra pestaña. No se guardaron tus cambios.",
+    "reloadCard": "Descartar mis cambios y cargar la última tarjeta",
     "name": "Español",
     "appName": "Tarjeta médica y hogar",
     "pastTitle": "Historial de versiones",
@@ -731,6 +743,8 @@ const restTranslations = {
     "sampleMemo": "1. ¿Conflicto con anticoagulantes?\n2. ¿Análisis de sangre en la próxima cita?"
   },
   "pt": {
+    "conflict": "O cartão mudou em outra aba. Suas alterações não foram salvas.",
+    "reloadCard": "Descartar alterações e carregar o cartão atualizado",
     "name": "Português",
     "appName": "Cartão médico e retorno",
     "pastTitle": "Histórico de versões",
@@ -852,6 +866,8 @@ const restTranslations = {
     "sampleMemo": "1. Conflito com anticoagulante?\n2. Exame de sangue na próxima visita?"
   },
   "fr": {
+    "conflict": "Carte modifiée dans un autre onglet. Modifications non enregistrées.",
+    "reloadCard": "Abandonner mes modifications et charger la carte à jour",
     "name": "Français",
     "appName": "Carte urgence et retour",
     "pastTitle": "Historique des versions",
@@ -973,6 +989,8 @@ const restTranslations = {
     "sampleMemo": "1. Interaction avec l’anticoagulant ?\n2. Prise de sang au prochain rendez-vous ?"
   },
   "de": {
+    "conflict": "Karte in anderem Tab geändert. Änderungen nicht gespeichert.",
+    "reloadCard": "Eigene Änderungen verwerfen und aktuelle Karte laden",
     "name": "Deutsch",
     "appName": "Notfall- & Heimwegkarte",
     "pastTitle": "Versionsverlauf",
@@ -1094,6 +1112,8 @@ const restTranslations = {
     "sampleMemo": "1. Wechselwirkung mit Blutverdünner?\n2. Nächstes Mal Blutbild nötig?"
   },
   "it": {
+    "conflict": "Carta modificata in un’altra scheda. Modifiche non salvate.",
+    "reloadCard": "Annulla le mie modifiche e carica la carta aggiornata",
     "name": "Italiano",
     "appName": "Scheda medica e rientro",
     "pastTitle": "Cronologia versioni",
@@ -1215,6 +1235,8 @@ const restTranslations = {
     "sampleMemo": "1. Conflitto con anticoagulanti?\n2. Esami del sangue alla prossima visita?"
   },
   "ru": {
+    "conflict": "Карточка изменена в другой вкладке. Ваши изменения не сохранены.",
+    "reloadCard": "Отменить изменения и загрузить текущую карточку",
     "name": "Русский",
     "appName": "Медкарта и адрес дома",
     "pastTitle": "История версий",
@@ -1336,6 +1358,8 @@ const restTranslations = {
     "sampleMemo": "1. Совместимость с антикоагулянтами?\n2. Нужен ли анализ крови?"
   },
   "tr": {
+    "conflict": "Kart başka bir sekmede değişti. Değişiklikleriniz kaydedilmedi.",
+    "reloadCard": "Değişikliklerimi at ve güncel kartı yükle",
     "name": "Türkçe",
     "appName": "Acil sağlık ve ev kartı",
     "pastTitle": "Sürüm geçmişi",
@@ -1457,6 +1481,8 @@ const restTranslations = {
     "sampleMemo": "1. Kan sulandırıcıyla etkileşir mi?\n2. Gelecek sefer kan tahlili gerekir mi?"
   },
   "ar": {
+    "conflict": "تغيرت البطاقة في علامة تبويب أخرى. لم تُحفظ تعديلاتك.",
+    "reloadCard": "تجاهل تعديلاتي وتحميل أحدث بطاقة",
     "name": "العربية",
     "appName": "بطاقة الطوارئ والعودة",
     "pastTitle": "سجل الإصدارات",
@@ -1578,6 +1604,8 @@ const restTranslations = {
     "sampleMemo": "1. هل يتعارض مع مميع الدم؟\n2. هل يلزم فحص دم قادمًا؟"
   },
   "hi": {
+    "conflict": "दूसरे टैब में कार्ड बदला गया है। आपके बदलाव सहेजे नहीं गए।",
+    "reloadCard": "मेरे बदलाव हटाकर नवीनतम कार्ड खोलें",
     "name": "हिन्दी",
     "appName": "आपातकालीन व घर कार्ड",
     "pastTitle": "संस्करण इतिहास",
@@ -1699,6 +1727,8 @@ const restTranslations = {
     "sampleMemo": "1. क्या रक्त पतला दवा से टकराव है?\n2. अगली बार खून की जाँच?"
   },
   "bn": {
+    "conflict": "অন্য ট্যাবে কার্ড বদলেছে। আপনার পরিবর্তন সংরক্ষিত হয়নি।",
+    "reloadCard": "আমার পরিবর্তন বাদ দিয়ে সর্বশেষ কার্ড খুলুন",
     "name": "বাংলা",
     "appName": "জরুরি স্বাস্থ্য ও বাড়ি কার্ড",
     "pastTitle": "সংস্করণের ইতিহাস",
@@ -1820,6 +1850,8 @@ const restTranslations = {
     "sampleMemo": "1. রক্ত পাতলার ওষুধের সাথে সংঘাত?\n2. পরের বার রক্ত পরীক্ষা লাগবে?"
   },
   "id": {
+    "conflict": "Kartu berubah di tab lain. Perubahan Anda tidak disimpan.",
+    "reloadCard": "Buang perubahan saya dan muat kartu terbaru",
     "name": "Bahasa Indonesia",
     "appName": "Kartu Darurat & Pulang",
     "pastTitle": "Riwayat versi",
@@ -1941,6 +1973,8 @@ const restTranslations = {
     "sampleMemo": "1. Bentrok dengan pengencer darah?\n2. Perlu cek darah kontrol nanti?"
   },
   "vi": {
+    "conflict": "Thẻ đã thay đổi ở tab khác. Chưa lưu thay đổi của bạn.",
+    "reloadCard": "Bỏ thay đổi của tôi và tải thẻ mới nhất",
     "name": "Tiếng Việt",
     "appName": "Thẻ cấp cứu & về nhà",
     "pastTitle": "Lịch sử phiên bản",
@@ -2062,6 +2096,8 @@ const restTranslations = {
     "sampleMemo": "1. Có xung đột với thuốc chống đông không?\n2. Lần tới có cần xét nghiệm máu?"
   },
   "th": {
+    "conflict": "บัตรถูกแก้ไขในแท็บอื่น การแก้ไขของคุณยังไม่ได้บันทึก",
+    "reloadCard": "ทิ้งการแก้ไขของฉันและโหลดบัตรล่าสุด",
     "name": "ไทย",
     "appName": "บัตรฉุกเฉินและกลับบ้าน",
     "pastTitle": "ประวัติเวอร์ชัน",
