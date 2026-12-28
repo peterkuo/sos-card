@@ -2375,6 +2375,30 @@ for (const [k, extra] of Object.entries(extraTranslations)) {
   if (messages[k]) Object.assign(messages[k], extra);
 }
 
+const reviewMessages = {
+  "en": ["Preview sample","Check every field for leftover sample data before saving.","Invalid phone number. Shown as text only.","Draft only. Save to use this card.","Could not save on this device."],
+  "zh-TW": ["預覽範例","舊資料可能含範例。請逐欄核對，確認無誤後再儲存。","電話格式無效，僅顯示文字。","目前是草稿，儲存後才能使用卡片。","無法在本機儲存。"],
+  "zh-CN": ["预览示例","旧资料可能含示例。请逐项核对，确认后再保存。","电话号码无效，仅显示文字。","当前为草稿，保存后才能使用。","无法在本机保存。"],
+  "ja": ["見本を見る","見本の情報が残っていないか全項目を確認してから保存してください。","無効な電話番号です。文字のみ表示します。","下書きです。保存すると使えます。","端末に保存できません。"],
+  "ko": ["예시 보기","예시 정보가 남아 있는지 모든 항목을 확인한 후 저장하세요.","잘못된 번호는 문자로만 표시됩니다.","초안입니다. 저장 후 사용하세요.","기기에 저장할 수 없습니다."],
+  "es": ["Ver ejemplo","Revise cada campo y quite los datos de ejemplo antes de guardar.","Número no válido. Solo se muestra como texto.","Borrador. Guarde para usar la tarjeta.","No se pudo guardar en el dispositivo."],
+  "pt": ["Ver exemplo","Confira cada campo e remova os exemplos antes de salvar.","Número inválido. Apenas texto.","Rascunho. Salve para usar o cartão.","Não foi possível salvar no dispositivo."],
+  "fr": ["Voir le modèle","Vérifiez chaque champ et retirez les exemples avant de sauvegarder.","Numéro invalide. Affiché en texte uniquement.","Brouillon. Enregistrez pour utiliser la carte.","Enregistrement impossible sur cet appareil."],
+  "de": ["Beispiel ansehen","Vor dem Speichern jedes Feld auf Beispieldaten prüfen.","Ungültige Nummer. Nur Text.","Entwurf. Zur Nutzung bitte speichern.","Speichern auf dem Gerät fehlgeschlagen."],
+  "it": ["Vedi esempio","Controlla ogni campo ed elimina gli esempi prima di salvare.","Numero non valido. Solo testo.","Bozza. Salva per usare la scheda.","Salvataggio sul dispositivo non riuscito."],
+  "ru": ["Просмотр примера","Перед сохранением проверьте каждое поле и удалите примеры.","Неверный номер. Только текст.","Черновик. Сохраните карту для использования.","Не удалось сохранить на устройстве."],
+  "tr": ["Örneği göster","Kaydetmeden önce her alanı kontrol edip örnek verileri silin.","Geçersiz numara. Yalnızca metin.","Taslak. Kartı kullanmak için kaydedin.","Cihaza kaydedilemedi."],
+  "ar": ["معاينة المثال","راجع كل حقل واحذف بيانات المثال قبل الحفظ.","الرقم غير صالح ويظهر كنص فقط.","مسودة. احفظ البطاقة لاستخدامها.","تعذّر الحفظ على الجهاز."],
+  "hi": ["उदाहरण देखें","सहेजने से पहले हर फ़ील्ड जाँचें और उदाहरण हटाएँ।","नंबर अमान्य है। केवल टेक्स्ट दिखेगा।","ड्राफ़्ट है। उपयोग के लिए कार्ड सहेजें।","डिवाइस पर सहेजा नहीं जा सका।"],
+  "bn": ["নমুনা দেখুন","সংরক্ষণের আগে প্রতিটি ঘর যাচাই করে নমুনা মুছুন।","নম্বরটি অবৈধ। শুধু লেখা দেখাবে।","খসড়া। ব্যবহারের আগে কার্ড সংরক্ষণ করুন।","ডিভাইসে সংরক্ষণ হয়নি।"],
+  "id": ["Pratinjau contoh","Periksa semua kolom dan hapus data contoh sebelum menyimpan.","Nomor tidak valid. Hanya teks.","Draf. Simpan untuk menggunakan kartu.","Gagal menyimpan di perangkat."],
+  "vi": ["Xem mẫu","Kiểm tra từng mục và xóa dữ liệu mẫu trước khi lưu.","Số không hợp lệ. Chỉ hiển thị văn bản.","Bản nháp. Hãy lưu để sử dụng thẻ.","Không thể lưu trên thiết bị."],
+  "th": ["ดูตัวอย่าง","ตรวจสอบทุกช่องและลบข้อมูลตัวอย่างก่อนบันทึก","หมายเลขไม่ถูกต้อง แสดงเป็นข้อความเท่านั้น","ฉบับร่าง บันทึกก่อนใช้บัตร","บันทึกในอุปกรณ์ไม่ได้"]
+};
+for (const [code, [previewSample, reviewText, invalidPhone, draft, storeError]] of Object.entries(reviewMessages)) {
+  Object.assign(messages[code], { previewSample, reviewText, invalidPhone, draft, storeError });
+}
+
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');

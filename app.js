@@ -83,7 +83,10 @@ function buildQrPayload(profile, t) {
 }
 
 function cleanDialNumber(phone) {
-  return String(phone || '').replace(/[^0-9+*#]/g, '');
+  const raw = String(phone || '').trim().replace(/\s+ext\.?$/i, '');
+  if (!/^\+?(?:\d|\(\d+\))(?:[ .-]?(?:\d|\(\d+\)))*$/.test(raw)) return '';
+  const digits = raw.replace(/[^0-9+]/g, '');
+  return /^\+?\d{3,15}$/.test(digits) ? digits : '';
 }
 
 function truncateCanvasText(ctx, text, maxWidth) {
@@ -166,7 +169,14 @@ if (typeof document !== 'undefined') {
   let wakeRequesting = false;
   let wakeBeforeDriver = false;
   let driverRotated = false;
+  // The example is a read-only view. Only real input ever enters profile.
   let isSample = true;
+  let confirmed = false;
+  let legacy = false;
+  const canOutput = () => !isSample && confirmed && !legacy;
+  const needsReview = () => !isSample && !confirmed && Object.values(profile).some(Boolean);
+  const invalidPhone = () => [profile.contact1Phone, profile.contact2Phone]
+    .some(phone => phone && !cleanDialNumber(phone));
   let toastTimer = null;
   let undoTimer = null;
   let pendingEditAction = null;
@@ -215,27 +225,28 @@ if (typeof document !== 'undefined') {
         const parsed = sanitizeProfile(obj);
         if (parsed) {
           profile = parsed;
+          legacy = obj.legacy === true || typeof obj.confirmed !== 'boolean';
+          confirmed = !legacy && obj.confirmed === true;
           isSample = false;
           return;
         }
       } catch {}
     }
-    profile = sampleFor(currentMessages());
-    isSample = true;
   }
 
-  function persistProfile(next, sampleFlag, options = {}) {
+  function persistProfile(next, options = {}) {
     profile = { ...EMPTY_PROFILE, ...next };
-    isSample = sampleFlag;
-    if (sampleFlag) {
-      try { localStorage.removeItem(profileKey); } catch {}
-    } else {
-      const hasAny = Object.values(profile).some(Boolean);
-      const payload = { schemaVersion: PROFILE_SCHEMA, ...profile };
-      if (!hasAny || options.cleared) payload.cleared = true;
-      try {
-        localStorage.setItem(profileKey, JSON.stringify(payload));
-      } catch {}
+    isSample = false;
+    const hasAny = Object.values(profile).some(Boolean);
+    confirmed = hasAny && options.confirmed === true;
+    legacy = hasAny && !confirmed && options.legacy === true;
+    const payload = { schemaVersion: PROFILE_SCHEMA, ...profile, confirmed, legacy };
+    if (!hasAny) payload.cleared = true;
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(payload));
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -260,16 +271,17 @@ if (typeof document !== 'undefined') {
     container.replaceChildren();
     for (const item of items) {
       if (!item.phone && !item.name) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'call-btn';
+      const callable = canOutput() && cleanDialNumber(item.phone);
+      const btn = document.createElement(callable ? 'button' : 'div');
+      if (callable) btn.type = 'button';
+      btn.className = callable ? 'call-btn' : 'contact-text';
       const num = document.createElement('strong');
       num.dir = 'ltr';
       num.textContent = item.phone || '-';
       const cap = document.createElement('span');
       cap.textContent = item.name || currentMessages().lblContacts;
       btn.append(num, cap);
-      btn.onclick = () => dialPhone(item.phone);
+      if (callable) btn.onclick = () => { if (canOutput()) dialPhone(item.phone); };
       container.append(btn);
     }
   }
@@ -603,6 +615,7 @@ if (typeof document !== 'undefined') {
     if (!sheet) return;
     const t = currentMessages();
     sheet.replaceChildren();
+    if (!canOutput()) return;
 
     const wrap = document.createElement('div');
     wrap.className = 'print-fold-wrap';
@@ -685,35 +698,54 @@ if (typeof document !== 'undefined') {
 
   function renderViews() {
     const t = currentMessages();
+    const allowed = canOutput();
+    const card = isSample ? sampleFor(t) : allowed ? profile : EMPTY_PROFILE;
     el('sampleNotice').hidden = !isSample;
+    el('reviewNotice').hidden = !legacy;
+    el('reviewCheck').hidden = !legacy;
+    el('phoneWarning').hidden = !invalidPhone();
+    el('tabView').disabled = needsReview();
+    for (const id of ['tabLock', 'tabWallet', 'taxiFullscreenBtn', 'qrZoomBtn',
+      'downloadLockBtn', 'shareLockBtn', 'downloadWalletBtn', 'printWalletBtn']) {
+      el(id).disabled = !allowed;
+    }
+    el('medicalQR').hidden = !allowed;
+    for (const id of ['medicalQrCanvas', 'qrDialogCanvas', 'lockCanvas', 'walletCanvas']) {
+      const canvas = el(id);
+      canvas.width = canvas.width;
+    }
 
     // Taxi Card
-    el('taxiAddress').textContent = profile.address || t.noneRecorded;
+    el('taxiAddress').textContent = card.address || t.noneRecorded;
     const contacts = [
-      { name: profile.contact1Name, phone: profile.contact1Phone },
-      { name: profile.contact2Name, phone: profile.contact2Phone }
+      { name: card.contact1Name, phone: card.contact1Phone },
+      { name: card.contact2Name, phone: card.contact2Phone }
     ];
     buildContactButtons(el('taxiContactRow'), contacts);
+    document.querySelector('.taxi-driver-note').hidden = !allowed || !contacts.some(item => cleanDialNumber(item.phone));
+    el('taxiFullscreenBtn').disabled = !allowed || !card.address;
 
     // Medical Card
-    el('medName').textContent = profile.name || t.noneRecorded;
-    el('medBlood').textContent = profile.blood || '-';
-    el('medAllergy').textContent = profile.allergy || t.noneRecorded;
-    el('medAllergyBlock').classList.toggle('has-alert', Boolean(profile.allergy));
-    el('medConditions').textContent = profile.conditions || t.noneRecorded;
-    el('medHospital').textContent = profile.hospital || t.noneRecorded;
-    el('medLandmark').textContent = profile.address || t.noneRecorded;
-    el('medMemo').textContent = profile.memo || t.noneRecorded;
+    el('medName').textContent = card.name || t.noneRecorded;
+    el('medBlood').textContent = card.blood || '-';
+    el('medAllergy').textContent = card.allergy || t.noneRecorded;
+    el('medAllergyBlock').classList.toggle('has-alert', Boolean(card.allergy));
+    el('medConditions').textContent = card.conditions || t.noneRecorded;
+    el('medHospital').textContent = card.hospital || t.noneRecorded;
+    el('medLandmark').textContent = card.address || t.noneRecorded;
+    el('medMemo').textContent = card.memo || t.noneRecorded;
     buildContactButtons(el('medContacts'), contacts);
 
-    const payload = buildQrPayload(profile, t);
-    drawQrOnCanvas(el('medicalQrCanvas'), payload, 180);
-    drawQrOnCanvas(el('qrDialogCanvas'), payload, 320);
+    const payload = allowed ? buildQrPayload(card, t) : '';
+    if (allowed) {
+      drawQrOnCanvas(el('medicalQrCanvas'), payload, 180);
+      drawQrOnCanvas(el('qrDialogCanvas'), payload, 320);
+    }
     el('qrDialogText').textContent = payload;
 
     // Driver overlay
-    el('driverAddress').textContent = profile.address || t.noneRecorded;
-    buildContactButtons(el('driverContacts'), contacts);
+    el('driverAddress').textContent = allowed && card.address || t.noneRecorded;
+    buildContactButtons(el('driverContacts'), allowed ? contacts : []);
 
     if (activeMode === 'lock') renderLockCanvas();
     if (activeMode === 'wallet') renderWalletCanvas();
@@ -786,6 +818,11 @@ if (typeof document !== 'undefined') {
 
   function setMode(mode) {
     activeMode = mode;
+    if (mode === 'edit') {
+      isSample = false;
+      el('reviewed').checked = false;
+      renderViews();
+    }
     const map = { view: 'tabView', edit: 'tabEdit', lock: 'tabLock', wallet: 'tabWallet' };
     const panels = { view: 'panelView', edit: 'panelEdit', lock: 'panelLock', wallet: 'panelWallet' };
     for (const [k, tid] of Object.entries(map)) {
@@ -845,6 +882,10 @@ if (typeof document !== 'undefined') {
     wakeRequesting = true;
     try {
       wakeLock = await navigator.wakeLock.request('screen');
+      if (!wakeActive || document.hidden) {
+        await syncWakeLock(false);
+        return;
+      }
       wakeLock.addEventListener('release', () => {
         if (!document.hidden && wakeLock && wakeLock.released) {
           wakeActive = false;
@@ -871,6 +912,10 @@ if (typeof document !== 'undefined') {
   }
 
   function translate() {
+    clearTimeout(toastTimer);
+    try { toastEl.hidePopover?.(); } catch {}
+    toastEl.hidden = true;
+    el('saveStatusText').textContent = '';
     const code = currentLang();
     const t = messages[code] || messages.en;
     document.documentElement.lang = code;
@@ -886,7 +931,7 @@ if (typeof document !== 'undefined') {
       const key = node.dataset.text;
       if (t[key]) node.textContent = t[key];
     }
-    if (isSample) profile = sampleFor(t);
+    if (needsReview()) el('saveStatusText').textContent = t.draft;
     updateWakeButtons();
     renderViews();
     if (activeMode === 'edit') populateForm();
@@ -959,35 +1004,37 @@ if (typeof document !== 'undefined') {
       hideEditUndo();
       const next = readFormValues();
       syncIdGuardUI(next);
-      persistProfile(next, false);
-      el('saveStatusText').textContent = currentMessages().savedNotice;
+      el('reviewed').checked = false;
+      const stored = persistProfile(next, { legacy });
+      el('saveStatusText').textContent = stored ? currentMessages().draft : currentMessages().storeError;
       renderViews();
     });
   }
   el('saveProfileBtn').onclick = () => {
     hideEditConfirm();
-    const next = readFormValues();
-    syncIdGuardUI(next);
-    persistProfile(next, false);
-    renderViews();
-    setMode('view');
-    showToast(currentMessages().savedNotice);
-  };
-  el('fillSampleBtn').onclick = () => {
     hideEditUndo();
-    const hasUserData = !isSample && Object.values(profile).some(Boolean);
-    if (!hasUserData) {
-      persistProfile(sampleFor(currentMessages()), true);
-      populateForm();
-      renderViews();
-      el('saveStatusText').textContent = '';
+    const t = currentMessages();
+    if (legacy && !el('reviewed').checked) {
+      el('reviewed').focus();
+      showToast(t.reviewText);
       return;
     }
-    const t = currentMessages();
-    pendingEditAction = 'sample';
-    el('editConfirmText').textContent = t.sampleConfirmText;
-    el('editConfirmYes').textContent = t.sampleConfirmYes;
-    el('editConfirmBar').hidden = false;
+    const next = readFormValues();
+    syncIdGuardUI(next);
+    const stored = persistProfile(next, { confirmed: true });
+    el('reviewed').checked = false;
+    renderViews();
+    el('saveStatusText').textContent = stored ? t.savedNotice : t.storeError;
+    setMode('view');
+    showToast(!stored ? t.storeError : invalidPhone() ? t.invalidPhone : t.savedNotice);
+  };
+  el('fillSampleBtn').onclick = () => {
+    hideEditConfirm();
+    hideEditUndo();
+    isSample = true;
+    renderViews();
+    setMode('view');
+    window.scrollTo(0, 0);
   };
   el('resetFormBtn').onclick = () => {
     hideEditUndo();
@@ -1002,16 +1049,15 @@ if (typeof document !== 'undefined') {
     const action = pendingEditAction;
     hideEditConfirm();
     const t = currentMessages();
-    if (action === 'sample') {
-      persistProfile(sampleFor(t), true);
-      populateForm();
-      renderViews();
-      el('saveStatusText').textContent = '';
-      return;
-    }
     if (action === 'reset') {
-      lastClearedSnapshot = { profile: { ...profile }, isSample };
-      persistProfile(EMPTY_PROFILE, false, { cleared: true });
+      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy };
+      if (!persistProfile(EMPTY_PROFILE)) {
+        ({ profile, confirmed, legacy } = lastClearedSnapshot);
+        lastClearedSnapshot = null;
+        showToast(t.storeError);
+        el('saveStatusText').textContent = t.storeError;
+        return;
+      }
       populateForm();
       renderViews();
       el('saveStatusText').textContent = t.cacheCleared;
@@ -1025,12 +1071,12 @@ if (typeof document !== 'undefined') {
     if (!lastClearedSnapshot) return;
     const snap = lastClearedSnapshot;
     hideEditUndo();
-    persistProfile(snap.profile, snap.isSample);
+    const restored = persistProfile(snap.profile, snap);
     populateForm();
     renderViews();
     const t = currentMessages();
-    el('saveStatusText').textContent = t.undoRestored;
-    showToast(t.undoRestored);
+    el('saveStatusText').textContent = restored ? t.undoRestored : t.storeError;
+    showToast(el('saveStatusText').textContent);
   };
 
   // Lock screen & wallet output bindings
@@ -1108,6 +1154,17 @@ if (typeof document !== 'undefined') {
         return;
       } catch {}
     }
+    const input = document.createElement('textarea');
+    input.value = url;
+    input.readOnly = true;
+    helpDialog.append(input);
+    input.select();
+    try {
+      if (document.execCommand('copy')) {
+        status.textContent = t.shareCopied;
+        return;
+      }
+    } catch {} finally { input.remove(); }
     status.textContent = t.shareManual + ' ' + url;
   };
 
@@ -1123,8 +1180,9 @@ if (typeof document !== 'undefined') {
     }
   });
 
+  window.addEventListener('pagehide', () => syncWakeLock(false));
   loadStoredProfile();
   translate();
-  setMode('view');
+  setMode(needsReview() ? 'edit' : 'view');
   setSubView('taxi');
 }

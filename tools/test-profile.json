@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v003",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "一般全裝置工具的共同起點",
+      "reason": "依實際用途確認輸入與支援範圍",
+      "version": "2026-12-28"
+    },
+    {
+      "id": "project",
+      "kind": "approved",
+      "source": "AGENTS.md",
+      "section": "本專案特有需求",
+      "scope": "sos-card",
+      "reason": "事前準備、地標與醫療出示、鎖屏及皮夾卡，合成資料零上傳。",
+      "version": "v003"
+    },
+    {
+      "id": "decision",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "第一層 · 願景、憲法與真人原話",
+      "scope": "sos-card",
+      "reason": "事前準備、地標與醫療出示、鎖屏及皮夾卡，合成資料零上傳。",
+      "version": "v003"
+    },
+    {
+      "id": "limits",
+      "kind": "limitation",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "第二層 · 技術真相與決策依據",
+      "scope": "sos-card",
+      "reason": "不休眠受瀏覽器限制，紙本尺寸依列印規格。",
+      "version": "v003"
+    },
+    {
+      "id": "usage",
+      "kind": "approved",
+      "source": "README.md",
+      "section": "Features",
+      "scope": "sos-card",
+      "reason": "事前準備、地標與醫療出示、鎖屏及皮夾卡，合成資料零上傳。",
+      "version": "v003"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "prepare",
+      "name": "空表與舊資料核對、草稿重開、清除復原及單檔",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面與分割視窗",
+          "variant": "canvas"
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "name": "緊急出示、地標轉向與無 Wake Lock 回退",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "desktop",
+          "level": "secondary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面仍需可閱覽與旋轉，外出出示以手持為主",
+          "variant": "canvas"
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "QR、鎖屏與皮夾 PNG、列印預覽",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作",
+          "variant": "canvas"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面與分割視窗",
+          "variant": "canvas"
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "電話、列印和掃碼",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone-dial",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "telephone"
+          ],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "支援 tel 的裝置",
+          "fallback": "保留聯絡文字",
+          "reason": "有效電話的系統交接",
+          "variant": "canvas"
+        },
+        {
+          "id": "landscape-dial",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "telephone"
+          ],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "支援 tel 的裝置",
+          "fallback": "保留聯絡文字",
+          "reason": "有效電話的系統交接",
+          "variant": "canvas"
+        },
+        {
+          "id": "print",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [
+            "printer"
+          ],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "實際尺寸列印",
+          "fallback": "保留 PNG 及列印預覽",
+          "reason": "核對雙面卡實體尺寸",
+          "variant": "canvas"
+        },
+        {
+          "id": "scan",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "qr-reader"
+          ],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "獨立掃碼裝置",
+          "fallback": "仍可直接閱讀文字",
+          "reason": "核對紙本及螢幕可讀性",
+          "variant": "canvas"
+        },
+        {
+          "id": "no-telephone",
+          "level": "na",
+          "mobile": false,
+          "inputs": [],
+          "hardware": [],
+          "orientation": "any",
+          "minimum": "不適用",
+          "fallback": "保留頁面與其他功能",
+          "reason": "沒有通話硬體時不執行實際通話，仍檢查號碼與文字"
+        }
+      ]
+    }
+  ]
+}

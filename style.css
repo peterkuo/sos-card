@@ -697,7 +697,7 @@ button:active { filter: brightness(0.92); }
   overflow: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 16px;
   border: 3px solid #111714;
   border-radius: 20px;
@@ -736,7 +736,7 @@ button:active { filter: brightness(0.92); }
   gap: 10px;
 }
 .driver-stage.rotated .driver-controls .btn-giant {
-  min-height: 50px;
+  min-height: 56px;
   padding: 8px 14px;
 }
 
@@ -854,7 +854,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Floating toast (Top Layer popover) */
 .toast {
   position: fixed;
-  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 20px) 50%;
+  inset: calc(env(safe-area-inset-top, 0px) + 8px) auto auto 50%;
+  pointer-events: none;
   transform: translateX(-50%);
   margin: 0;
   border: 0;
@@ -958,3 +959,22 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+#helpDialog #language { display: block; margin: 12px auto; }
+#reviewCheck { display: flex; align-items: center; gap: 12px; padding: 12px; }
+#reviewed { flex: none; width: 24px; height: 24px; }
+#phoneWarning, #reviewCheck { color: #82271a; background: #fff3db; padding: 12px; }
+.contact-text { display: grid; overflow-wrap: anywhere; padding: 10px 0; }
+.contact-text strong { font-size: 1.25rem; }
+button:disabled { cursor: default; opacity: .58; }
+.topbar, .brand-group { flex-wrap: nowrap; }
+.brand-group { flex: 1; }
+#appTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .brand-group { display: grid; gap: 1px; }
+  #appTitle { font-size: 1.04rem; }
+}
+.mode-tab, .sub-btn, .btn-inline, .btn-giant, #reviewCheck { min-height: 56px; }

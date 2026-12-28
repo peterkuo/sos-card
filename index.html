@@ -37,7 +37,6 @@
         <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">· Beta by TaiOne</small></span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -160,7 +159,7 @@
             <p id="medMemo" class="med-val med-memo" dir="auto"></p>
           </div>
 
-          <div class="med-qr-row">
+          <div id="medicalQR" class="med-qr-row">
             <canvas id="medicalQrCanvas" width="160" height="160"></canvas>
             <div class="med-qr-meta">
               <p data-text="qrCaption">Offline QR summary (plain text, zero cloud upload)</p>
@@ -184,6 +183,7 @@
       <div class="privacy-box" role="note">
         <strong data-text="privacyNotice">100% stored locally in this browser only — zero upload. Do NOT enter National ID numbers or insurance card numbers.</strong>
       </div>
+      <div id="reviewNotice" class="id-warn" role="status" data-text="reviewText" hidden></div>
       <div id="idGuardWarn" class="id-warn" role="alert" hidden data-text="idWarnText">
         Possible ID number detected. Please remove National ID numbers for privacy.
       </div>
@@ -248,10 +248,15 @@
       <div id="idGuardWarnBottom" class="id-warn" role="alert" hidden data-text="idWarnText">
         Possible ID number detected. Please remove National ID numbers for privacy.
       </div>
+      <label id="reviewCheck" hidden>
+        <input type="checkbox" id="reviewed">
+        <span data-text="reviewText"></span>
+      </label>
+      <p id="phoneWarning" role="status" data-text="invalidPhone" hidden></p>
       <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
       <div class="big-actions">
         <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
-        <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="fillSample">Load Sample</button>
+        <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="previewSample">Preview sample</button>
         <button id="resetFormBtn" type="button" class="btn-danger-outline btn-giant" data-text="resetForm">Clear Fields</button>
       </div>
       <div id="editConfirmBar" class="confirm-bar" role="alert" hidden>
@@ -353,6 +358,7 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
     <div class="share-box">
       <button id="shareBtn" type="button" class="btn-primary" data-text="share">Share app link</button>
       <span id="shareStatus" role="status" aria-live="polite"></span>

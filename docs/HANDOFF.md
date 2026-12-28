@@ -87,3 +87,11 @@ node tools/stability-smoke.mjs sos-card
   - `node --test tools/verify.mjs`：21/21 通過（含密集中文 QR 壓測、身分證防呆、旋轉樣式與 R098/R099 回歸測試）。
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs sos-card`：PASS（0 error, 0 warn）。
   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sos-card`：PASS（5/5 gates）。
+
+## 2026-12-28 · v003 · 修繕交接
+
+- [核心任務與測試範圍](../tools/test-profile.json)（R219、R220）
+- 首次編輯直接帶入範例，導致只填地標也會存入示範病史。範例現在僅供檢視，表單從空資料開始，草稿與舊資料在確認前不輸出。舊資料保留並要求逐欄核對，清除可復原。電話需整串格式可用才有撥號鍵，無效值只顯示文字並提示。驗證單填稱謂、地標、未存重載、QR、列印、鎖屏、皮夾、撥號替身與 18 語。未填地標不啟用司機滿版，有可撥電話才提示撥號。狀態提示移到安全區上緣，切換語系時清除。
+- 保留 v002 歷史及原有語系，修復版僅本機提交。待獨立驗收通過後由發布員更新 Pages 與上架。
+- verify 與回歸 26 項通過，strict lint 0 error / 0 warn，smoke 8/8。Edge 1280×800、390×844 觸控模擬與單檔截圖，2.1 內評 95 分，零 P0／P1。
+- R105、R110、R099、R053、R203 通過。22 組視窗與 DPR 含單檔，滿版及旋轉後地標、退出鍵均可見。P2 手機狀態浮層短暫遮蓋分頁文字。電話交接、紙本與獨立掃碼共 24 組待實機。無通話硬體時實際通話 N/A。

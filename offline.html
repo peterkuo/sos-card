@@ -713,7 +713,7 @@ button:active { filter: brightness(0.92); }
   overflow: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 16px;
   border: 3px solid #111714;
   border-radius: 20px;
@@ -752,7 +752,7 @@ button:active { filter: brightness(0.92); }
   gap: 10px;
 }
 .driver-stage.rotated .driver-controls .btn-giant {
-  min-height: 50px;
+  min-height: 56px;
   padding: 8px 14px;
 }
 
@@ -870,7 +870,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Floating toast (Top Layer popover) */
 .toast {
   position: fixed;
-  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 20px) 50%;
+  inset: calc(env(safe-area-inset-top, 0px) + 8px) auto auto 50%;
+  pointer-events: none;
   transform: translateX(-50%);
   margin: 0;
   border: 0;
@@ -974,6 +975,25 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+#helpDialog #language { display: block; margin: 12px auto; }
+#reviewCheck { display: flex; align-items: center; gap: 12px; padding: 12px; }
+#reviewed { flex: none; width: 24px; height: 24px; }
+#phoneWarning, #reviewCheck { color: #82271a; background: #fff3db; padding: 12px; }
+.contact-text { display: grid; overflow-wrap: anywhere; padding: 10px 0; }
+.contact-text strong { font-size: 1.25rem; }
+button:disabled { cursor: default; opacity: .58; }
+.topbar, .brand-group { flex-wrap: nowrap; }
+.brand-group { flex: 1; }
+#appTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .brand-group { display: grid; gap: 1px; }
+  #appTitle { font-size: 1.04rem; }
+}
+.mode-tab, .sub-btn, .btn-inline, .btn-giant, #reviewCheck { min-height: 56px; }
 </style>
 </head>
 <body>
@@ -984,7 +1004,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">· Beta by TaiOne</small></span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1107,7 +1126,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <p id="medMemo" class="med-val med-memo" dir="auto"></p>
           </div>
 
-          <div class="med-qr-row">
+          <div id="medicalQR" class="med-qr-row">
             <canvas id="medicalQrCanvas" width="160" height="160"></canvas>
             <div class="med-qr-meta">
               <p data-text="qrCaption">Offline QR summary (plain text, zero cloud upload)</p>
@@ -1131,6 +1150,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="privacy-box" role="note">
         <strong data-text="privacyNotice">100% stored locally in this browser only — zero upload. Do NOT enter National ID numbers or insurance card numbers.</strong>
       </div>
+      <div id="reviewNotice" class="id-warn" role="status" data-text="reviewText" hidden></div>
       <div id="idGuardWarn" class="id-warn" role="alert" hidden data-text="idWarnText">
         Possible ID number detected. Please remove National ID numbers for privacy.
       </div>
@@ -1195,10 +1215,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div id="idGuardWarnBottom" class="id-warn" role="alert" hidden data-text="idWarnText">
         Possible ID number detected. Please remove National ID numbers for privacy.
       </div>
+      <label id="reviewCheck" hidden>
+        <input type="checkbox" id="reviewed">
+        <span data-text="reviewText"></span>
+      </label>
+      <p id="phoneWarning" role="status" data-text="invalidPhone" hidden></p>
       <p id="saveStatusText" class="save-note" role="status" aria-live="polite"></p>
       <div class="big-actions">
         <button id="saveProfileBtn" type="button" class="btn-primary btn-giant" data-text="saveAndView">Save &amp; View Card</button>
-        <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="fillSample">Load Sample</button>
+        <button id="fillSampleBtn" type="button" class="btn-soft btn-giant" data-text="previewSample">Preview sample</button>
         <button id="resetFormBtn" type="button" class="btn-danger-outline btn-giant" data-text="resetForm">Clear Fields</button>
       </div>
       <div id="editConfirmBar" class="confirm-bar" role="alert" hidden>
@@ -1300,6 +1325,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
     <div class="share-box">
       <button id="shareBtn" type="button" class="btn-primary" data-text="share">Share app link</button>
       <span id="shareStatus" role="status" aria-live="polite"></span>
@@ -1334,7 +1360,7 @@ SOFTWARE.</pre></details>
 
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -3714,6 +3740,30 @@ for (const [k, extra] of Object.entries(extraTranslations)) {
   if (messages[k]) Object.assign(messages[k], extra);
 }
 
+const reviewMessages = {
+  "en": ["Preview sample","Check every field for leftover sample data before saving.","Invalid phone number. Shown as text only.","Draft only. Save to use this card.","Could not save on this device."],
+  "zh-TW": ["預覽範例","舊資料可能含範例。請逐欄核對，確認無誤後再儲存。","電話格式無效，僅顯示文字。","目前是草稿，儲存後才能使用卡片。","無法在本機儲存。"],
+  "zh-CN": ["预览示例","旧资料可能含示例。请逐项核对，确认后再保存。","电话号码无效，仅显示文字。","当前为草稿，保存后才能使用。","无法在本机保存。"],
+  "ja": ["見本を見る","見本の情報が残っていないか全項目を確認してから保存してください。","無効な電話番号です。文字のみ表示します。","下書きです。保存すると使えます。","端末に保存できません。"],
+  "ko": ["예시 보기","예시 정보가 남아 있는지 모든 항목을 확인한 후 저장하세요.","잘못된 번호는 문자로만 표시됩니다.","초안입니다. 저장 후 사용하세요.","기기에 저장할 수 없습니다."],
+  "es": ["Ver ejemplo","Revise cada campo y quite los datos de ejemplo antes de guardar.","Número no válido. Solo se muestra como texto.","Borrador. Guarde para usar la tarjeta.","No se pudo guardar en el dispositivo."],
+  "pt": ["Ver exemplo","Confira cada campo e remova os exemplos antes de salvar.","Número inválido. Apenas texto.","Rascunho. Salve para usar o cartão.","Não foi possível salvar no dispositivo."],
+  "fr": ["Voir le modèle","Vérifiez chaque champ et retirez les exemples avant de sauvegarder.","Numéro invalide. Affiché en texte uniquement.","Brouillon. Enregistrez pour utiliser la carte.","Enregistrement impossible sur cet appareil."],
+  "de": ["Beispiel ansehen","Vor dem Speichern jedes Feld auf Beispieldaten prüfen.","Ungültige Nummer. Nur Text.","Entwurf. Zur Nutzung bitte speichern.","Speichern auf dem Gerät fehlgeschlagen."],
+  "it": ["Vedi esempio","Controlla ogni campo ed elimina gli esempi prima di salvare.","Numero non valido. Solo testo.","Bozza. Salva per usare la scheda.","Salvataggio sul dispositivo non riuscito."],
+  "ru": ["Просмотр примера","Перед сохранением проверьте каждое поле и удалите примеры.","Неверный номер. Только текст.","Черновик. Сохраните карту для использования.","Не удалось сохранить на устройстве."],
+  "tr": ["Örneği göster","Kaydetmeden önce her alanı kontrol edip örnek verileri silin.","Geçersiz numara. Yalnızca metin.","Taslak. Kartı kullanmak için kaydedin.","Cihaza kaydedilemedi."],
+  "ar": ["معاينة المثال","راجع كل حقل واحذف بيانات المثال قبل الحفظ.","الرقم غير صالح ويظهر كنص فقط.","مسودة. احفظ البطاقة لاستخدامها.","تعذّر الحفظ على الجهاز."],
+  "hi": ["उदाहरण देखें","सहेजने से पहले हर फ़ील्ड जाँचें और उदाहरण हटाएँ।","नंबर अमान्य है। केवल टेक्स्ट दिखेगा।","ड्राफ़्ट है। उपयोग के लिए कार्ड सहेजें।","डिवाइस पर सहेजा नहीं जा सका।"],
+  "bn": ["নমুনা দেখুন","সংরক্ষণের আগে প্রতিটি ঘর যাচাই করে নমুনা মুছুন।","নম্বরটি অবৈধ। শুধু লেখা দেখাবে।","খসড়া। ব্যবহারের আগে কার্ড সংরক্ষণ করুন।","ডিভাইসে সংরক্ষণ হয়নি।"],
+  "id": ["Pratinjau contoh","Periksa semua kolom dan hapus data contoh sebelum menyimpan.","Nomor tidak valid. Hanya teks.","Draf. Simpan untuk menggunakan kartu.","Gagal menyimpan di perangkat."],
+  "vi": ["Xem mẫu","Kiểm tra từng mục và xóa dữ liệu mẫu trước khi lưu.","Số không hợp lệ. Chỉ hiển thị văn bản.","Bản nháp. Hãy lưu để sử dụng thẻ.","Không thể lưu trên thiết bị."],
+  "th": ["ดูตัวอย่าง","ตรวจสอบทุกช่องและลบข้อมูลตัวอย่างก่อนบันทึก","หมายเลขไม่ถูกต้อง แสดงเป็นข้อความเท่านั้น","ฉบับร่าง บันทึกก่อนใช้บัตร","บันทึกในอุปกรณ์ไม่ได้"]
+};
+for (const [code, [previewSample, reviewText, invalidPhone, draft, storeError]] of Object.entries(reviewMessages)) {
+  Object.assign(messages[code], { previewSample, reviewText, invalidPhone, draft, storeError });
+}
+
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
@@ -4947,7 +4997,10 @@ function buildQrPayload(profile, t) {
 }
 
 function cleanDialNumber(phone) {
-  return String(phone || '').replace(/[^0-9+*#]/g, '');
+  const raw = String(phone || '').trim().replace(/\s+ext\.?$/i, '');
+  if (!/^\+?(?:\d|\(\d+\))(?:[ .-]?(?:\d|\(\d+\)))*$/.test(raw)) return '';
+  const digits = raw.replace(/[^0-9+]/g, '');
+  return /^\+?\d{3,15}$/.test(digits) ? digits : '';
 }
 
 function truncateCanvasText(ctx, text, maxWidth) {
@@ -5030,7 +5083,14 @@ if (typeof document !== 'undefined') {
   let wakeRequesting = false;
   let wakeBeforeDriver = false;
   let driverRotated = false;
+  // The example is a read-only view. Only real input ever enters profile.
   let isSample = true;
+  let confirmed = false;
+  let legacy = false;
+  const canOutput = () => !isSample && confirmed && !legacy;
+  const needsReview = () => !isSample && !confirmed && Object.values(profile).some(Boolean);
+  const invalidPhone = () => [profile.contact1Phone, profile.contact2Phone]
+    .some(phone => phone && !cleanDialNumber(phone));
   let toastTimer = null;
   let undoTimer = null;
   let pendingEditAction = null;
@@ -5079,27 +5139,28 @@ if (typeof document !== 'undefined') {
         const parsed = sanitizeProfile(obj);
         if (parsed) {
           profile = parsed;
+          legacy = obj.legacy === true || typeof obj.confirmed !== 'boolean';
+          confirmed = !legacy && obj.confirmed === true;
           isSample = false;
           return;
         }
       } catch {}
     }
-    profile = sampleFor(currentMessages());
-    isSample = true;
   }
 
-  function persistProfile(next, sampleFlag, options = {}) {
+  function persistProfile(next, options = {}) {
     profile = { ...EMPTY_PROFILE, ...next };
-    isSample = sampleFlag;
-    if (sampleFlag) {
-      try { localStorage.removeItem(profileKey); } catch {}
-    } else {
-      const hasAny = Object.values(profile).some(Boolean);
-      const payload = { schemaVersion: PROFILE_SCHEMA, ...profile };
-      if (!hasAny || options.cleared) payload.cleared = true;
-      try {
-        localStorage.setItem(profileKey, JSON.stringify(payload));
-      } catch {}
+    isSample = false;
+    const hasAny = Object.values(profile).some(Boolean);
+    confirmed = hasAny && options.confirmed === true;
+    legacy = hasAny && !confirmed && options.legacy === true;
+    const payload = { schemaVersion: PROFILE_SCHEMA, ...profile, confirmed, legacy };
+    if (!hasAny) payload.cleared = true;
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(payload));
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -5124,16 +5185,17 @@ if (typeof document !== 'undefined') {
     container.replaceChildren();
     for (const item of items) {
       if (!item.phone && !item.name) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'call-btn';
+      const callable = canOutput() && cleanDialNumber(item.phone);
+      const btn = document.createElement(callable ? 'button' : 'div');
+      if (callable) btn.type = 'button';
+      btn.className = callable ? 'call-btn' : 'contact-text';
       const num = document.createElement('strong');
       num.dir = 'ltr';
       num.textContent = item.phone || '-';
       const cap = document.createElement('span');
       cap.textContent = item.name || currentMessages().lblContacts;
       btn.append(num, cap);
-      btn.onclick = () => dialPhone(item.phone);
+      if (callable) btn.onclick = () => { if (canOutput()) dialPhone(item.phone); };
       container.append(btn);
     }
   }
@@ -5467,6 +5529,7 @@ if (typeof document !== 'undefined') {
     if (!sheet) return;
     const t = currentMessages();
     sheet.replaceChildren();
+    if (!canOutput()) return;
 
     const wrap = document.createElement('div');
     wrap.className = 'print-fold-wrap';
@@ -5549,35 +5612,54 @@ if (typeof document !== 'undefined') {
 
   function renderViews() {
     const t = currentMessages();
+    const allowed = canOutput();
+    const card = isSample ? sampleFor(t) : allowed ? profile : EMPTY_PROFILE;
     el('sampleNotice').hidden = !isSample;
+    el('reviewNotice').hidden = !legacy;
+    el('reviewCheck').hidden = !legacy;
+    el('phoneWarning').hidden = !invalidPhone();
+    el('tabView').disabled = needsReview();
+    for (const id of ['tabLock', 'tabWallet', 'taxiFullscreenBtn', 'qrZoomBtn',
+      'downloadLockBtn', 'shareLockBtn', 'downloadWalletBtn', 'printWalletBtn']) {
+      el(id).disabled = !allowed;
+    }
+    el('medicalQR').hidden = !allowed;
+    for (const id of ['medicalQrCanvas', 'qrDialogCanvas', 'lockCanvas', 'walletCanvas']) {
+      const canvas = el(id);
+      canvas.width = canvas.width;
+    }
 
     // Taxi Card
-    el('taxiAddress').textContent = profile.address || t.noneRecorded;
+    el('taxiAddress').textContent = card.address || t.noneRecorded;
     const contacts = [
-      { name: profile.contact1Name, phone: profile.contact1Phone },
-      { name: profile.contact2Name, phone: profile.contact2Phone }
+      { name: card.contact1Name, phone: card.contact1Phone },
+      { name: card.contact2Name, phone: card.contact2Phone }
     ];
     buildContactButtons(el('taxiContactRow'), contacts);
+    document.querySelector('.taxi-driver-note').hidden = !allowed || !contacts.some(item => cleanDialNumber(item.phone));
+    el('taxiFullscreenBtn').disabled = !allowed || !card.address;
 
     // Medical Card
-    el('medName').textContent = profile.name || t.noneRecorded;
-    el('medBlood').textContent = profile.blood || '-';
-    el('medAllergy').textContent = profile.allergy || t.noneRecorded;
-    el('medAllergyBlock').classList.toggle('has-alert', Boolean(profile.allergy));
-    el('medConditions').textContent = profile.conditions || t.noneRecorded;
-    el('medHospital').textContent = profile.hospital || t.noneRecorded;
-    el('medLandmark').textContent = profile.address || t.noneRecorded;
-    el('medMemo').textContent = profile.memo || t.noneRecorded;
+    el('medName').textContent = card.name || t.noneRecorded;
+    el('medBlood').textContent = card.blood || '-';
+    el('medAllergy').textContent = card.allergy || t.noneRecorded;
+    el('medAllergyBlock').classList.toggle('has-alert', Boolean(card.allergy));
+    el('medConditions').textContent = card.conditions || t.noneRecorded;
+    el('medHospital').textContent = card.hospital || t.noneRecorded;
+    el('medLandmark').textContent = card.address || t.noneRecorded;
+    el('medMemo').textContent = card.memo || t.noneRecorded;
     buildContactButtons(el('medContacts'), contacts);
 
-    const payload = buildQrPayload(profile, t);
-    drawQrOnCanvas(el('medicalQrCanvas'), payload, 180);
-    drawQrOnCanvas(el('qrDialogCanvas'), payload, 320);
+    const payload = allowed ? buildQrPayload(card, t) : '';
+    if (allowed) {
+      drawQrOnCanvas(el('medicalQrCanvas'), payload, 180);
+      drawQrOnCanvas(el('qrDialogCanvas'), payload, 320);
+    }
     el('qrDialogText').textContent = payload;
 
     // Driver overlay
-    el('driverAddress').textContent = profile.address || t.noneRecorded;
-    buildContactButtons(el('driverContacts'), contacts);
+    el('driverAddress').textContent = allowed && card.address || t.noneRecorded;
+    buildContactButtons(el('driverContacts'), allowed ? contacts : []);
 
     if (activeMode === 'lock') renderLockCanvas();
     if (activeMode === 'wallet') renderWalletCanvas();
@@ -5650,6 +5732,11 @@ if (typeof document !== 'undefined') {
 
   function setMode(mode) {
     activeMode = mode;
+    if (mode === 'edit') {
+      isSample = false;
+      el('reviewed').checked = false;
+      renderViews();
+    }
     const map = { view: 'tabView', edit: 'tabEdit', lock: 'tabLock', wallet: 'tabWallet' };
     const panels = { view: 'panelView', edit: 'panelEdit', lock: 'panelLock', wallet: 'panelWallet' };
     for (const [k, tid] of Object.entries(map)) {
@@ -5709,6 +5796,10 @@ if (typeof document !== 'undefined') {
     wakeRequesting = true;
     try {
       wakeLock = await navigator.wakeLock.request('screen');
+      if (!wakeActive || document.hidden) {
+        await syncWakeLock(false);
+        return;
+      }
       wakeLock.addEventListener('release', () => {
         if (!document.hidden && wakeLock && wakeLock.released) {
           wakeActive = false;
@@ -5735,6 +5826,10 @@ if (typeof document !== 'undefined') {
   }
 
   function translate() {
+    clearTimeout(toastTimer);
+    try { toastEl.hidePopover?.(); } catch {}
+    toastEl.hidden = true;
+    el('saveStatusText').textContent = '';
     const code = currentLang();
     const t = messages[code] || messages.en;
     document.documentElement.lang = code;
@@ -5750,7 +5845,7 @@ if (typeof document !== 'undefined') {
       const key = node.dataset.text;
       if (t[key]) node.textContent = t[key];
     }
-    if (isSample) profile = sampleFor(t);
+    if (needsReview()) el('saveStatusText').textContent = t.draft;
     updateWakeButtons();
     renderViews();
     if (activeMode === 'edit') populateForm();
@@ -5823,35 +5918,37 @@ if (typeof document !== 'undefined') {
       hideEditUndo();
       const next = readFormValues();
       syncIdGuardUI(next);
-      persistProfile(next, false);
-      el('saveStatusText').textContent = currentMessages().savedNotice;
+      el('reviewed').checked = false;
+      const stored = persistProfile(next, { legacy });
+      el('saveStatusText').textContent = stored ? currentMessages().draft : currentMessages().storeError;
       renderViews();
     });
   }
   el('saveProfileBtn').onclick = () => {
     hideEditConfirm();
-    const next = readFormValues();
-    syncIdGuardUI(next);
-    persistProfile(next, false);
-    renderViews();
-    setMode('view');
-    showToast(currentMessages().savedNotice);
-  };
-  el('fillSampleBtn').onclick = () => {
     hideEditUndo();
-    const hasUserData = !isSample && Object.values(profile).some(Boolean);
-    if (!hasUserData) {
-      persistProfile(sampleFor(currentMessages()), true);
-      populateForm();
-      renderViews();
-      el('saveStatusText').textContent = '';
+    const t = currentMessages();
+    if (legacy && !el('reviewed').checked) {
+      el('reviewed').focus();
+      showToast(t.reviewText);
       return;
     }
-    const t = currentMessages();
-    pendingEditAction = 'sample';
-    el('editConfirmText').textContent = t.sampleConfirmText;
-    el('editConfirmYes').textContent = t.sampleConfirmYes;
-    el('editConfirmBar').hidden = false;
+    const next = readFormValues();
+    syncIdGuardUI(next);
+    const stored = persistProfile(next, { confirmed: true });
+    el('reviewed').checked = false;
+    renderViews();
+    el('saveStatusText').textContent = stored ? t.savedNotice : t.storeError;
+    setMode('view');
+    showToast(!stored ? t.storeError : invalidPhone() ? t.invalidPhone : t.savedNotice);
+  };
+  el('fillSampleBtn').onclick = () => {
+    hideEditConfirm();
+    hideEditUndo();
+    isSample = true;
+    renderViews();
+    setMode('view');
+    window.scrollTo(0, 0);
   };
   el('resetFormBtn').onclick = () => {
     hideEditUndo();
@@ -5866,16 +5963,15 @@ if (typeof document !== 'undefined') {
     const action = pendingEditAction;
     hideEditConfirm();
     const t = currentMessages();
-    if (action === 'sample') {
-      persistProfile(sampleFor(t), true);
-      populateForm();
-      renderViews();
-      el('saveStatusText').textContent = '';
-      return;
-    }
     if (action === 'reset') {
-      lastClearedSnapshot = { profile: { ...profile }, isSample };
-      persistProfile(EMPTY_PROFILE, false, { cleared: true });
+      lastClearedSnapshot = { profile: { ...profile }, confirmed, legacy };
+      if (!persistProfile(EMPTY_PROFILE)) {
+        ({ profile, confirmed, legacy } = lastClearedSnapshot);
+        lastClearedSnapshot = null;
+        showToast(t.storeError);
+        el('saveStatusText').textContent = t.storeError;
+        return;
+      }
       populateForm();
       renderViews();
       el('saveStatusText').textContent = t.cacheCleared;
@@ -5889,12 +5985,12 @@ if (typeof document !== 'undefined') {
     if (!lastClearedSnapshot) return;
     const snap = lastClearedSnapshot;
     hideEditUndo();
-    persistProfile(snap.profile, snap.isSample);
+    const restored = persistProfile(snap.profile, snap);
     populateForm();
     renderViews();
     const t = currentMessages();
-    el('saveStatusText').textContent = t.undoRestored;
-    showToast(t.undoRestored);
+    el('saveStatusText').textContent = restored ? t.undoRestored : t.storeError;
+    showToast(el('saveStatusText').textContent);
   };
 
   // Lock screen & wallet output bindings
@@ -5972,6 +6068,17 @@ if (typeof document !== 'undefined') {
         return;
       } catch {}
     }
+    const input = document.createElement('textarea');
+    input.value = url;
+    input.readOnly = true;
+    helpDialog.append(input);
+    input.select();
+    try {
+      if (document.execCommand('copy')) {
+        status.textContent = t.shareCopied;
+        return;
+      }
+    } catch {} finally { input.remove(); }
     status.textContent = t.shareManual + ' ' + url;
   };
 
@@ -5987,9 +6094,10 @@ if (typeof document !== 'undefined') {
     }
   });
 
+  window.addEventListener('pagehide', () => syncWakeLock(false));
   loadStoredProfile();
   translate();
-  setMode('view');
+  setMode(needsReview() ? 'edit' : 'view');
   setSubView('taxi');
 }
 </script>
