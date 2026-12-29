@@ -44,6 +44,10 @@ async function checkRemoteUrl(baseUrl) {
 async function attachListenerTracker(page) {
   await (await page.context().newCDPSession(page)).send('Page.setDownloadBehavior', { behavior: 'deny' });
   await page.addInitScript(() => {
+    // Never send content or open an OS sheet in a headless interaction sweep.
+    window.__testCopies = [];
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.__testCopies.push(text); } } });
     window.__smokeWired = new WeakSet();
     const orig = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function (type, listener, options) {
@@ -56,11 +60,13 @@ async function attachListenerTracker(page) {
 }
 
 async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
-  const count = await page.locator('button:visible:not([disabled]):not([data-smoke-skip])').count();
+  // Opening the editor replaces the list of visible controls.
+  const ids = await page.locator('button:visible:not([disabled]):not([data-smoke-skip])').evaluateAll(buttons => buttons.map(el => el.id));
+  if (!ids.length || ids.some(id => !id)) throw new Error('Expected named SOS controls');
+  const count = ids.length;
   let checked = 0;
   for (let i = 0; i < count; i++) {
-    const btn = page.locator('button:visible:not([disabled]):not([data-smoke-skip])').nth(i);
-    if (!(await btn.isVisible().catch(() => false))) continue;
+    const btn = page.locator('#' + ids[i]);
     const info = await btn.evaluate(el => ({
       id: el.id || '',
       text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30),
@@ -78,9 +84,14 @@ async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
       storage: (() => { try { return JSON.stringify(localStorage); } catch { return ''; } })()
     }));
     try {
-      await btn.click({ timeout: 2000 });
+      await btn.click({ timeout: 3000 });
+      if (info.id === 'tabEdit' || info.id === 'jumpEditBtn') {
+        await page.locator('#fillSampleBtn').click({ timeout: 3000 });
+        await page.locator('#sampleNotice').waitFor({ timeout: 3000 });
+      }
+      if (info.id === 'subMedicalBtn') await page.locator('#subTaxiBtn').click();
     } catch (err) {
-      failures.push(`[${label}] UNCLICKABLE button #${info.id} ("${info.text}"): ${err.message.split('\n')[0]}`);
+      failures.push(`[${label}] UNCLICKABLE button #${info.id} ("${info.text}"): ${err.message}`);
       continue;
     }
     const after = await page.evaluate(() => ({
@@ -196,12 +207,14 @@ async function runBrowserSmoke() {
     }
 
     const offlinePath = new URL('../offline.html', import.meta.url);
-    if (existsSync(offlinePath)) {
+    if (!existsSync(offlinePath)) throw Error('offline.html missing');
+    else {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await attachListenerTracker(page);
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[offline] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[offline] pageerror: ${err.message}`));
       await page.goto(offlinePath.href, { waitUntil: 'load' });
+      if (page.url() !== offlinePath.href) failures.push('[offline] unexpected document URL');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) failures.push('[offline] horizontal overflow detected');
       await checkVisibleButtonsLiveness(page, failures, 'offline-liveness');
