@@ -122,7 +122,8 @@ const messages = {
     "sampleC2Name": "Son (Mr. Chen)",
     "sampleC2Phone": "0922-888-555",
     "sampleAddress": "128 Sec. 1 Wenhua Rd, Banqiao · Next to PX Mart",
-    "sampleMemo": "1. Does this medicine conflict with anticoagulants?\n2. Any blood test needed next visit?"
+    "sampleMemo": "1. Does this medicine conflict with anticoagulants?\n2. Any blood test needed next visit?",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "conflict": "另一分頁已變更卡片，這次修改未儲存。",
@@ -245,7 +246,8 @@ const messages = {
     "sampleC2Name": "次子 陳先生",
     "sampleC2Phone": "0922-888-555",
     "sampleAddress": "板橋文化路一段 128 號・全聯隔壁",
-    "sampleMemo": "1. 這顆藥會不會跟抗凝血劑衝突？\n2. 下次回診需不需要抽血？"
+    "sampleMemo": "1. 這顆藥會不會跟抗凝血劑衝突？\n2. 下次回診需不需要抽血？",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "conflict": "另一标签页已更改卡片，本次修改未保存。",
@@ -368,7 +370,8 @@ const messages = {
     "sampleC2Name": "儿子 陈先生",
     "sampleC2Phone": "139-0000-5678",
     "sampleAddress": "文化路一段 128 号・大型超市旁",
-    "sampleMemo": "1. 这药是否与抗凝药冲突？\n2. 下次复诊是否需要抽血？"
+    "sampleMemo": "1. 这药是否与抗凝药冲突？\n2. 下次复诊是否需要抽血？",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "conflict": "別のタブでカードが変更されました。変更は保存されていません。",
@@ -491,7 +494,8 @@ const messages = {
     "sampleC2Name": "長男 佐藤",
     "sampleC2Phone": "080-9876-5432",
     "sampleAddress": "中央通り1-28・大型スーパー隣",
-    "sampleMemo": "1. 抗凝固薬との併用は問題ありませんか？\n2. 次回の採血予定はありますか？"
+    "sampleMemo": "1. 抗凝固薬との併用は問題ありませんか？\n2. 次回の採血予定はありますか？",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "conflict": "다른 탭에서 카드가 변경되어 저장되지 않았습니다.",
@@ -614,7 +618,8 @@ const messages = {
     "sampleC2Name": "아들 김님",
     "sampleC2Phone": "010-8765-4321",
     "sampleAddress": "문화로 128 · 대형마트 옆",
-    "sampleMemo": "1. 항응고제와 함께 복용해도 되나요?\n2. 다음 진료 시 혈액검사가 필요한가요?"
+    "sampleMemo": "1. 항응고제와 함께 복용해도 되나요?\n2. 다음 진료 시 혈액검사가 필요한가요?",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   }
 };
 
@@ -740,7 +745,8 @@ const restTranslations = {
     "sampleC2Name": "Hijo Sr. Chen",
     "sampleC2Phone": "600-654-321",
     "sampleAddress": "Av. Cultura 128 · Junto al supermercado",
-    "sampleMemo": "1. ¿Conflicto con anticoagulantes?\n2. ¿Análisis de sangre en la próxima cita?"
+    "sampleMemo": "1. ¿Conflicto con anticoagulantes?\n2. ¿Análisis de sangre en la próxima cita?",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "conflict": "O cartão mudou em outra aba. Suas alterações não foram salvas.",
@@ -863,7 +869,8 @@ const restTranslations = {
     "sampleC2Name": "Filho Sr. Chen",
     "sampleC2Phone": "11-98888-4321",
     "sampleAddress": "Av. Cultura 128 · Ao lado do mercado",
-    "sampleMemo": "1. Conflito com anticoagulante?\n2. Exame de sangue na próxima visita?"
+    "sampleMemo": "1. Conflito com anticoagulante?\n2. Exame de sangue na próxima visita?",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "conflict": "Carte modifiée dans un autre onglet. Modifications non enregistrées.",
@@ -986,7 +993,8 @@ const restTranslations = {
     "sampleC2Name": "Fils M. Chen",
     "sampleC2Phone": "06 87 65 43 21",
     "sampleAddress": "128 Rue de la Culture · À côté du supermarché",
-    "sampleMemo": "1. Interaction avec l’anticoagulant ?\n2. Prise de sang au prochain rendez-vous ?"
+    "sampleMemo": "1. Interaction avec l’anticoagulant ?\n2. Prise de sang au prochain rendez-vous ?",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "conflict": "Karte in anderem Tab geändert. Änderungen nicht gespeichert.",
@@ -1109,7 +1117,8 @@ const restTranslations = {
     "sampleC2Name": "Sohn Herr Chen",
     "sampleC2Phone": "0171-7654321",
     "sampleAddress": "Kulturstr. 128 · Neben Supermarkt",
-    "sampleMemo": "1. Wechselwirkung mit Blutverdünner?\n2. Nächstes Mal Blutbild nötig?"
+    "sampleMemo": "1. Wechselwirkung mit Blutverdünner?\n2. Nächstes Mal Blutbild nötig?",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "conflict": "Carta modificata in un’altra scheda. Modifiche non salvate.",
@@ -1232,7 +1241,8 @@ const restTranslations = {
     "sampleC2Name": "Figlio Sig. Chen",
     "sampleC2Phone": "333-765-4321",
     "sampleAddress": "Via Cultura 128 · Accanto al supermercato",
-    "sampleMemo": "1. Conflitto con anticoagulanti?\n2. Esami del sangue alla prossima visita?"
+    "sampleMemo": "1. Conflitto con anticoagulanti?\n2. Esami del sangue alla prossima visita?",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "conflict": "Карточка изменена в другой вкладке. Ваши изменения не сохранены.",
@@ -1355,7 +1365,8 @@ const restTranslations = {
     "sampleC2Name": "Сын",
     "sampleC2Phone": "+7-900-765-4321",
     "sampleAddress": "ул. Культуры, 128 · у супермаркета",
-    "sampleMemo": "1. Совместимость с антикоагулянтами?\n2. Нужен ли анализ крови?"
+    "sampleMemo": "1. Совместимость с антикоагулянтами?\n2. Нужен ли анализ крови?",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "conflict": "Kart başka bir sekmede değişti. Değişiklikleriniz kaydedilmedi.",
@@ -1478,7 +1489,8 @@ const restTranslations = {
     "sampleC2Name": "Oğlu Bay Chen",
     "sampleC2Phone": "0533-765-4321",
     "sampleAddress": "Kültür Cad. 128 · Market yanı",
-    "sampleMemo": "1. Kan sulandırıcıyla etkileşir mi?\n2. Gelecek sefer kan tahlili gerekir mi?"
+    "sampleMemo": "1. Kan sulandırıcıyla etkileşir mi?\n2. Gelecek sefer kan tahlili gerekir mi?",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "conflict": "تغيرت البطاقة في علامة تبويب أخرى. لم تُحفظ تعديلاتك.",
@@ -1601,7 +1613,8 @@ const restTranslations = {
     "sampleC2Name": "الابن السيد تشن",
     "sampleC2Phone": "050-765-4321",
     "sampleAddress": "شارع الثقافة 128 · بجانب السوبرماركت",
-    "sampleMemo": "1. هل يتعارض مع مميع الدم؟\n2. هل يلزم فحص دم قادمًا؟"
+    "sampleMemo": "1. هل يتعارض مع مميع الدم؟\n2. هل يلزم فحص دم قادمًا؟",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "conflict": "दूसरे टैब में कार्ड बदला गया है। आपके बदलाव सहेजे नहीं गए।",
@@ -1724,7 +1737,8 @@ const restTranslations = {
     "sampleC2Name": "पुत्र श्री चेन",
     "sampleC2Phone": "98100-54321",
     "sampleAddress": "कल्चर रोड 128 · सुपरमार्केट के पास",
-    "sampleMemo": "1. क्या रक्त पतला दवा से टकराव है?\n2. अगली बार खून की जाँच?"
+    "sampleMemo": "1. क्या रक्त पतला दवा से टकराव है?\n2. अगली बार खून की जाँच?",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "conflict": "অন্য ট্যাবে কার্ড বদলেছে। আপনার পরিবর্তন সংরক্ষিত হয়নি।",
@@ -1847,7 +1861,8 @@ const restTranslations = {
     "sampleC2Name": "পুত্র জনাব চেন",
     "sampleC2Phone": "01711-654321",
     "sampleAddress": "কালচার রোড ১২৮ · সুপারমার্কেটের পাশে",
-    "sampleMemo": "1. রক্ত পাতলার ওষুধের সাথে সংঘাত?\n2. পরের বার রক্ত পরীক্ষা লাগবে?"
+    "sampleMemo": "1. রক্ত পাতলার ওষুধের সাথে সংঘাত?\n2. পরের বার রক্ত পরীক্ষা লাগবে?",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "conflict": "Kartu berubah di tab lain. Perubahan Anda tidak disimpan.",
@@ -1970,7 +1985,8 @@ const restTranslations = {
     "sampleC2Name": "Putra Bapak Chen",
     "sampleC2Phone": "0813-9876-5432",
     "sampleAddress": "Jl. Budaya 128 · Sebelah minimarket",
-    "sampleMemo": "1. Bentrok dengan pengencer darah?\n2. Perlu cek darah kontrol nanti?"
+    "sampleMemo": "1. Bentrok dengan pengencer darah?\n2. Perlu cek darah kontrol nanti?",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "conflict": "Thẻ đã thay đổi ở tab khác. Chưa lưu thay đổi của bạn.",
@@ -2093,7 +2109,8 @@ const restTranslations = {
     "sampleC2Name": "Con trai Anh Trần",
     "sampleC2Phone": "0922-888-555",
     "sampleAddress": "128 Đường Văn Hóa · Cạnh siêu thị",
-    "sampleMemo": "1. Có xung đột với thuốc chống đông không?\n2. Lần tới có cần xét nghiệm máu?"
+    "sampleMemo": "1. Có xung đột với thuốc chống đông không?\n2. Lần tới có cần xét nghiệm máu?",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "conflict": "บัตรถูกแก้ไขในแท็บอื่น การแก้ไขของคุณยังไม่ได้บันทึก",
@@ -2216,7 +2233,8 @@ const restTranslations = {
     "sampleC2Name": "ลูกชาย คุณเฉิน",
     "sampleC2Phone": "089-876-5432",
     "sampleAddress": "ถ.วัฒนธรรม 128 · ข้างซูเปอร์มาร์เก็ต",
-    "sampleMemo": "1. ตีกับยาละลายลิ่มเลือดไหม?\n2. ครั้งหน้าต้องเจาะเลือดไหม?"
+    "sampleMemo": "1. ตีกับยาละลายลิ่มเลือดไหม?\n2. ครั้งหน้าต้องเจาะเลือดไหม?",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
@@ -2233,7 +2251,8 @@ const extraTranslations = {
     "sampleConfirmText": "Replace your current details with sample data?",
     "sampleConfirmYes": "Load Sample",
     "undoBtn": "Undo",
-    "undoRestored": "Previous card details restored."
+    "undoRestored": "Previous card details restored.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "shareLockBtn": "傳送鎖屏圖給家人",
@@ -2243,7 +2262,8 @@ const extraTranslations = {
     "sampleConfirmText": "確定要以範例資料覆蓋目前內容嗎？",
     "sampleConfirmYes": "確定填入範例",
     "undoBtn": "復原",
-    "undoRestored": "已復原先前的卡片資料。"
+    "undoRestored": "已復原先前的卡片資料。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "shareLockBtn": "发送锁屏图给家人",
@@ -2253,7 +2273,8 @@ const extraTranslations = {
     "sampleConfirmText": "确定要用示例数据覆盖当前内容吗？",
     "sampleConfirmYes": "确定填入示例",
     "undoBtn": "撤销",
-    "undoRestored": "已恢复之前的卡片数据。"
+    "undoRestored": "已恢复之前的卡片数据。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "shareLockBtn": "ロック画面画像を家族へ共有",
@@ -2263,7 +2284,8 @@ const extraTranslations = {
     "sampleConfirmText": "現在の内容をサンプルデータで上書きしますか？",
     "sampleConfirmYes": "サンプルを読み込む",
     "undoBtn": "元に戻す",
-    "undoRestored": "元のカード情報を復元しました。"
+    "undoRestored": "元のカード情報を復元しました。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "shareLockBtn": "잠금 화면 이미지 가족에게 공유",
@@ -2273,7 +2295,8 @@ const extraTranslations = {
     "sampleConfirmText": "현재 내용을 예시 데이터로 덮어쓰시겠습니까?",
     "sampleConfirmYes": "예시 불러오기",
     "undoBtn": "실행 취소",
-    "undoRestored": "이전 카드 정보를 복원했습니다."
+    "undoRestored": "이전 카드 정보를 복원했습니다.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "shareLockBtn": "Enviar imagen a la familia",
@@ -2283,7 +2306,8 @@ const extraTranslations = {
     "sampleConfirmText": "¿Reemplazar tus datos actuales con el ejemplo?",
     "sampleConfirmYes": "Cargar ejemplo",
     "undoBtn": "Deshacer",
-    "undoRestored": "Datos anteriores restaurados."
+    "undoRestored": "Datos anteriores restaurados.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "shareLockBtn": "Enviar imagem para a família",
@@ -2293,7 +2317,8 @@ const extraTranslations = {
     "sampleConfirmText": "Substituir seus dados atuais pelo exemplo?",
     "sampleConfirmYes": "Carregar exemplo",
     "undoBtn": "Desfazer",
-    "undoRestored": "Dados anteriores restaurados."
+    "undoRestored": "Dados anteriores restaurados.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "shareLockBtn": "Envoyer l’image à la famille",
@@ -2303,7 +2328,8 @@ const extraTranslations = {
     "sampleConfirmText": "Remplacer vos données actuelles par l’exemple ?",
     "sampleConfirmYes": "Charger l’exemple",
     "undoBtn": "Annuler",
-    "undoRestored": "Données précédentes restaurées."
+    "undoRestored": "Données précédentes restaurées.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "shareLockBtn": "Bild an Familie teilen",
@@ -2313,7 +2339,8 @@ const extraTranslations = {
     "sampleConfirmText": "Aktuelle Angaben mit Beispieldaten überschreiben?",
     "sampleConfirmYes": "Beispiel laden",
     "undoBtn": "Rückgängig",
-    "undoRestored": "Vorherige Kartendaten wiederhergestellt."
+    "undoRestored": "Vorherige Kartendaten wiederhergestellt.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "shareLockBtn": "Condividi immagine con la famiglia",
@@ -2323,7 +2350,8 @@ const extraTranslations = {
     "sampleConfirmText": "Sostituire i dati attuali con l’esempio?",
     "sampleConfirmYes": "Carica esempio",
     "undoBtn": "Annulla",
-    "undoRestored": "Dati precedenti ripristinati."
+    "undoRestored": "Dati precedenti ripristinati.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "shareLockBtn": "Отправить изображение семье",
@@ -2333,7 +2361,8 @@ const extraTranslations = {
     "sampleConfirmText": "Заменить текущие данные примером?",
     "sampleConfirmYes": "Загрузить пример",
     "undoBtn": "Отменить",
-    "undoRestored": "Предыдущие данные восстановлены."
+    "undoRestored": "Предыдущие данные восстановлены.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "shareLockBtn": "Görseli aileyle paylaş",
@@ -2343,7 +2372,8 @@ const extraTranslations = {
     "sampleConfirmText": "Mevcut bilgiler örnek verilerle değiştirilsin mi?",
     "sampleConfirmYes": "Örnek yükle",
     "undoBtn": "Geri al",
-    "undoRestored": "Önceki kart bilgileri geri yüklendi."
+    "undoRestored": "Önceki kart bilgileri geri yüklendi.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "shareLockBtn": "مشاركة صورة الشاشة مع العائلة",
@@ -2353,7 +2383,8 @@ const extraTranslations = {
     "sampleConfirmText": "استبدال بياناتك الحالية ببيانات تجريبية؟",
     "sampleConfirmYes": "تحميل مثال",
     "undoBtn": "تراجع",
-    "undoRestored": "تمت استعادة بيانات البطاقة السابقة."
+    "undoRestored": "تمت استعادة بيانات البطاقة السابقة.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "shareLockBtn": "परिवार को लॉक स्क्रीन छवि भेजें",
@@ -2363,7 +2394,8 @@ const extraTranslations = {
     "sampleConfirmText": "क्या वर्तमान जानकारी को नमूना डेटा से बदलें?",
     "sampleConfirmYes": "नमूना लोड करें",
     "undoBtn": "पूर्ववत करें",
-    "undoRestored": "पिछला कार्ड डेटा बहाल हो गया।"
+    "undoRestored": "पिछला कार्ड डेटा बहाल हो गया।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "shareLockBtn": "পরিবারকে লক স্ক্রিন ছবি পাঠান",
@@ -2373,7 +2405,8 @@ const extraTranslations = {
     "sampleConfirmText": "বর্তমান তথ্য নমুনা ডেটা দিয়ে প্রতিস্থাপন করবেন?",
     "sampleConfirmYes": "নমুনা লোড করুন",
     "undoBtn": "পূর্বাবস্থায় ফিরুন",
-    "undoRestored": "আগের কার্ডের তথ্য পুনরুদ্ধার হয়েছে।"
+    "undoRestored": "আগের কার্ডের তথ্য পুনরুদ্ধার হয়েছে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "shareLockBtn": "Bagikan Gambar ke Keluarga",
@@ -2383,7 +2416,8 @@ const extraTranslations = {
     "sampleConfirmText": "Ganti data saat ini dengan data contoh?",
     "sampleConfirmYes": "Muat Contoh",
     "undoBtn": "Urungkan",
-    "undoRestored": "Data kartu sebelumnya dipulihkan."
+    "undoRestored": "Data kartu sebelumnya dipulihkan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "shareLockBtn": "Gửi ảnh màn hình khóa cho gia đình",
@@ -2393,7 +2427,8 @@ const extraTranslations = {
     "sampleConfirmText": "Thay thông tin hiện tại bằng dữ liệu mẫu?",
     "sampleConfirmYes": "Tải mẫu",
     "undoBtn": "Hoàn tác",
-    "undoRestored": "Đã khôi phục thông tin thẻ trước đó."
+    "undoRestored": "Đã khôi phục thông tin thẻ trước đó.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "shareLockBtn": "ส่งภาพหน้าจอล็อกให้ครอบครัว",
@@ -2403,7 +2438,8 @@ const extraTranslations = {
     "sampleConfirmText": "แทนที่ข้อมูลปัจจุบันด้วยข้อมูลตัวอย่างใช่ไหม?",
     "sampleConfirmYes": "โหลดตัวอย่าง",
     "undoBtn": "เลิกทำ",
-    "undoRestored": "กู้คืนข้อมูลบัตรก่อนหน้าแล้ว"
+    "undoRestored": "กู้คืนข้อมูลบัตรก่อนหน้าแล้ว",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
